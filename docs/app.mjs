@@ -70,7 +70,6 @@ function marker(item, index, revealed, type) {
   const { answer } = item;
   const value = describe(answer);
   const cap = el('span', 'cap exposed');
-  cap.title = value;
   if (typeof answer === 'boolean') {
     cap.classList.add(answer ? 'yes' : 'no');
     cap.append(answer ? '✓' : '✕');
@@ -97,8 +96,11 @@ function fitWheel(wheel) {
   const wrapAt = wheel.clientWidth * 0.017;
   const boxes = texts.map(text => {
     const box = text.parentElement;
-    const lines = box.classList.contains('clue') ? 5 : box.classList.contains('cap') ? 4 : Infinity;
-    const height = box.getBoundingClientRect().height - (box.classList.contains('swatch') ? wheel.clientWidth * .03 + 2 : 0);
+    const cap = box.classList.contains('cap');
+    const lines = box.classList.contains('clue') ? 5 : cap ? 4 : Infinity;
+    // Keep the text block inside the round cap, including its corners.
+    const height = box.getBoundingClientRect().height * (cap ? .64 : 1)
+      - (box.classList.contains('swatch') ? wheel.clientWidth * .03 + 2 : 0);
     return { text, lines, height, size: parseFloat(getComputedStyle(text).fontSize) };
   });
   let pending = boxes;
@@ -133,8 +135,10 @@ function board(q, preview = false, pending = null) {
     const option = typeof item.clue === 'boolean' ? `${item.label}: ${describe(item.clue)}` : face(item.clue);
     const clue = el('span', 'clue', typeof option === 'string' ? el('span', 'fit', option) : option);
     const slot = el(preview ? 'div' : 'button', `slot ${pick ? (pick.correct ? 'hit' : 'miss') : ''}`,
-      marker(item, index, revealed, q.metadata.type), clue);
-    if (!listMode) {
+      marker(item, index, revealed && !listMode, q.metadata.type), clue);
+    if (listMode && revealed) {
+      slot.append(marker(item, index, true, q.metadata.type));
+    } else if (!listMode) {
       const angle = index * Math.PI / 5;
       slot.style.setProperty('--x', Math.sin(angle));
       slot.style.setProperty('--y', -Math.cos(angle));
