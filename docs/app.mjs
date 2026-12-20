@@ -550,7 +550,7 @@ function renderGame(index = null) {
   const title = playing ? `${players[turn].name}’s turn` : phase === 'finished' ? result : 'Round complete';
   const info = panel(eyebrow(`${db.name(source(card), language)} / Round ${round} · ${game.target} pts`),
     el('h1', '', title));
-  const focused = pending && listMode && mobile.matches;
+  const focused = pending && mobile.matches;
   if (focused) {
     const dialog = el('dialog', 'question-screen', eyebrow(title),
       answerPanel(index, pending, focused));
