@@ -50,14 +50,14 @@
         "alt": { "type": "string", "pattern": "\\S", "maxLength": 100 }
       }
     },
-    "answerText": { "type": "string", "pattern": "\\S", "maxLength": 32 },
+    "answerText": { "type": "string", "pattern": "\\S", "maxLength": 40 },
     "item": {
       "type": "object",
       "required": ["option", "answer"],
       "properties": {
         "option": {
           "oneOf": [
-            { "type": "string", "pattern": "\\S", "maxLength": 55 },
+            { "type": "string", "pattern": "\\S", "maxLength": 80 },
             { "type": "number" },
             { "$ref": "#/$defs/image" }
           ]
@@ -78,7 +78,7 @@
       "required": ["id", "question", "items"],
       "properties": {
         "id": { "type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$" },
-        "question": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+        "question": { "type": "string", "pattern": "\\S", "maxLength": 120 },
         "items": {
           "type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
           "items": { "$ref": "#/$defs/item" }

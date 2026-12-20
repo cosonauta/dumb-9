@@ -20,14 +20,27 @@ function read(slug) {
 test('wheel limits apply to new files while legacy imports remain exportable', () => {
   const input = file();
   const q = input.questions[0];
-  q.question = 'q'.repeat(100);
-  q.items[0].option = 'a'.repeat(55);
-  validate(input);
+  q.question = 'q'.repeat(120);
+  q.items[0].option = 'a'.repeat(80);
+  const choice = input.questions.find(card => card.type === 'choice');
+  const original = choice.choices[0];
+  const longAnswer = 'c'.repeat(40);
+  choice.choices[0] = longAnswer;
+  for (const item of choice.items) {
+    if (item.answer === original) item.answer = longAnswer;
+  }
+  const deck = validate(input);
+  const exported = pack('Backup', deck);
+  assert.equal(exported.schemaVersion, 1);
+  assert.deepEqual(validate(exported), deck);
+  choice.choices[0] += 'c';
+  assert.throws(() => validate(input), /choices of 1–40/);
+  choice.choices[0] = longAnswer;
   q.items[0].option += 'a';
   assert.throws(() => validate(input), /Question 1: item 1: option/);
   q.items[0].option = 'Dolphin';
   q.question += 'q';
-  assert.throws(() => validate(input), /1–100/);
+  assert.throws(() => validate(input), /1–120/);
   const old = { ...q, prompt: q.question, items: q.items.map(({ option, answer }) => ({ clue: option, answer })) };
   delete old.question;
   const cards = validate({ metadata: input.metadata, questions: [old] });
@@ -40,13 +53,13 @@ test('catalog command fails with actionable diagnostics for multiple bad questio
   data.questions[1].type = 'open';
   delete data.questions[1].answerType;
   for (const item of data.questions[1].items) item.answer = String(item.answer);
-  data.questions[1].items[4].answer = 'a'.repeat(33);
+  data.questions[1].items[4].answer = 'a'.repeat(41);
   const result = spawnSync(process.execPath, ['scripts/validate-catalogs.mjs', '-'], {
     cwd: new URL('../', import.meta.url), input: JSON.stringify(data), encoding: 'utf8',
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /question 1: item 3: .*label/);
-  assert.match(result.stderr, /question 2: item 5: answer .*32/);
+  assert.match(result.stderr, /question 2: item 5: answer .*40/);
 });
 
 test('catalog defaults and question overrides survive merging and export', async () => {
@@ -109,16 +122,16 @@ test('shared icon and localized search tags are available before downloading que
   assert.throws(() => catalogInfo(path, { icon: { ...info.icon, svg: info.icon.svg.replace('<svg ', '<svg onload="bad()" ') } }), /SVG icon/);
 });
 
-for (const tag of ['en', 'es']) test(`Generic ${tag} covers all mechanics, visual formats and text limits`, () => {
+for (const tag of ['en', 'es']) test(`Generic ${tag} covers all mechanics, visual formats and long text`, () => {
   const data = file('generic', tag);
   assert.equal(defaultCatalog, 'generic');
   assert.equal(index.find(entry => entry.slug === 'generic').tutorial, true);
   const deck = validate(data);
   const items = data.questions.flatMap(q => q.items);
   const longest = values => Math.max(...values.filter(v => typeof v === 'string').map(v => v.length));
-  assert.equal(longest(data.questions.map(q => q.question)), 100);
-  assert.equal(longest(items.map(i => i.option)), 55);
-  assert.equal(longest(items.map(i => i.answer)), 32);
+  assert.ok(longest(data.questions.map(q => q.question)) >= 100);
+  assert.ok(longest(items.map(i => i.option)) >= 55);
+  assert.ok(longest(items.map(i => i.answer)) >= 32);
   assert.deepEqual(new Set(deck.map(q => q.metadata.type)), new Set(types.keys()));
   assert.deepEqual(new Set(deck.map(q => q.metadata.questionType)), new Set(['text', 'number', 'svg-image']));
   assert.deepEqual(new Set(deck.map(q => q.metadata.answerType)), new Set(['text', 'number', 'boolean', 'svg-image']));

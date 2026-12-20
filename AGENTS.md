@@ -1,7 +1,7 @@
 ## Question catalogs
 
 - New repository manifests, metadata and language editions use top-level `"schemaVersion": 1`. Follow `docs/schemas/*.v1.schema.json`. Verify bundled files and exports with `npm run check:schemas` (install dev dependencies with `npm ci --ignore-scripts`).
-- Read `docs/docs.md` for the JSON format. Author one shared `question` and ten distinct `items` with `option` and `answer`. Do not add a secondary label or clue. Use at most 100, 55 and 32 characters respectively for question, option and answer text.
+- Read `docs/docs.md` for the JSON format. Author one shared `question` and ten distinct `items` with `option` and `answer`. Do not add a secondary label or clue. Use at most 120, 80 and 40 characters respectively for question, option and answer text.
 - Place each edition in `docs/catalogs/<slug>/<language>.json`. Set localized `metadata.name` and `metadata.language` matching the filename. Do not repeat language on questions. Editions may have independent content and counts.
 - Preserve existing question IDs when editing; assign a new ULID to each new question or translation.
 - Run `node scripts/validate-catalogs.mjs` before finishing catalog edits. Pass JSON paths to validate individual drafts. Check factual accuracy and wheel readability separately.

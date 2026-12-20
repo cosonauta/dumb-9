@@ -272,7 +272,7 @@ exactly. Each edition needs metadata.name and metadata.language.
 
 Give each card a type, a fresh ULID generated in code, one shared question
 and ten distinct options with answers. Keep questions, options and answers
-within 100, 55 and 32 characters respectively. Use no secondary clues.
+within 120, 80 and 40 characters respectively. Use no secondary clues.
 Check the facts and flag anything uncertain for review. Validate the JSON,
 IDs, counts and lengths before returning the files.
 ```
@@ -450,7 +450,7 @@ any source information you want to keep.
 - `id`: unique uppercase [ULID](https://github.com/ulid/spec) of 26
   characters. Give every translation a different ID. **Import as copies** also requires valid,
   distinct IDs in the file, then replaces them with fresh ones.
-- `question`: one shared question of 1–100 characters in the center.
+- `question`: one shared question of 1–120 characters in the center.
 - `items`: exactly ten pairs. Each `option` must be distinct and make sense
   with the question alone. No second clue or short label is needed.
 - `optionType` describes the ten visible options. `answerType` describes the
@@ -466,7 +466,7 @@ readability and review the facts separately.
 
 | Value type | JSON value | Rendering |
 |---|---|---|
-| `text` (alias `string`) | `"Lisbon"` | 1–55 characters for options, 1–32 for answers. |
+| `text` (alias `string`) | `"Lisbon"` | 1–80 characters for options, 1–40 for answers. |
 | `number` | `42` | A finite JSON number, including zero. |
 | `boolean` | `false` | Answers on `truth` cards only. Shown as ✓ or ✕. |
 | `svg-image` | Object with `svg` and `alt` | A self-contained image with an accessible description. |
@@ -516,7 +516,7 @@ Put `choices` next to `question`, outside `metadata`. For example:
 "choices": ["Mammal", "Reptile", "Neither"]
 ```
 
-Provide 2–5 distinct choices of 1–32 characters each. Choices that
+Provide 2–5 distinct choices of 1–40 characters each. Choices that
 differ only in capitalization or surrounding spaces count as duplicates.
 Each of the ten answers must match an option exactly, including capitalization.
 Options can repeat across clues: both Dolphin and Bat have the answer `"Mammal"`.

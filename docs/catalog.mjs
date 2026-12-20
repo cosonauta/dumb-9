@@ -39,16 +39,18 @@ function validValue(value, kind, max) {
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
+const wheelLimits = { question: 120, option: 80, answer: 40 };
+
 // The public format contains exactly what is visible on the board. Normalize
 // it to the same records used by pre-existing IndexedDB saves.
 function wheelQuestion(question, meta, fail) {
   const { question: prompt, items, choices } = question;
   if ('prompt' in question || 'questionType' in meta) fail('use question and optionType, not prompt or questionType.');
-  if (!text(prompt, 100)) fail('question must contain 1–100 characters.');
+  if (!text(prompt, wheelLimits.question)) fail(`question must contain 1–${wheelLimits.question} characters.`);
   if (!Array.isArray(items) || items.length !== 10) fail('expected exactly 10 items.');
   if (meta.type === 'choice') {
     if (!Array.isArray(choices) || choices.length < 2 || choices.length > 5 ||
-        !choices.every(value => text(value, 32))) fail('expected 2–5 choices of 1–32 characters.');
+        !choices.every(value => text(value, wheelLimits.answer))) fail(`expected 2–5 choices of 1–${wheelLimits.answer} characters.`);
   } else if (choices !== undefined) fail('choices belong on choice questions only.');
   if (meta.type === 'number') {
     if (meta.answerType === undefined) meta.answerType = 'number';
@@ -61,8 +63,8 @@ function wheelQuestion(question, meta, fail) {
     if (!isObject(item) || !('option' in item) || 'clue' in item || 'label' in item)
       fail(`item ${j + 1}: use one self-contained option, without clue or label.`);
     const { option, answer } = item;
-    if (typeof option === 'string' && !text(option, 55)) fail(`item ${j + 1}: option must contain 1–55 characters.`);
-    if (typeof answer === 'string' && !text(answer, 32)) fail(`item ${j + 1}: answer must contain 1–32 characters.`);
+    if (typeof option === 'string' && !text(option, wheelLimits.option)) fail(`item ${j + 1}: option must contain 1–${wheelLimits.option} characters.`);
+    if (typeof answer === 'string' && !text(answer, wheelLimits.answer)) fail(`item ${j + 1}: answer must contain 1–${wheelLimits.answer} characters.`);
     return { clue: option, answer };
   });
   return { prompt, items: normalized };
@@ -101,10 +103,10 @@ export function pack(name, cards) {
     const fields = { ...meta };
     const { prompt, items, choices } = data;
     // Keep an older card exportable if it cannot be losslessly represented.
-    const legacy = prompt.length > 100 || fields.questionType === 'boolean' ||
+    const legacy = prompt.length > wheelLimits.question || fields.questionType === 'boolean' ||
       (fields.type === 'number' && fields.answerType !== 'number') ||
-      (choices !== undefined && (fields.type !== 'choice' || choices.length > 5 || choices.some(c => c.length > 32))) ||
-      items.some(({ clue, answer }) => clue.length > 55 || answer.length > 32);
+      (choices !== undefined && (fields.type !== 'choice' || choices.length > 5 || choices.some(c => c.length > wheelLimits.answer))) ||
+      items.some(({ clue, answer }) => clue.length > wheelLimits.option || answer.length > wheelLimits.answer);
     if (fields.questionType === 'text') delete fields.questionType;
     if (fields.answerType === (fields.type === 'truth' ? 'boolean' : 'text')) delete fields.answerType;
     if (legacy) return { ...fields, ...data };
