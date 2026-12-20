@@ -6,6 +6,10 @@
   "required": ["schemaVersion", "metadata", "questions"],
   "properties": {
     "schemaVersion": { "const": 1 },
+    "slug": {
+      "description": "Required for an edition embedded in a JSONL repository.",
+      "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+    },
     "metadata": {
       "type": "object",
       "required": ["name", "language"],

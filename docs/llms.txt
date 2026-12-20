@@ -1,0 +1,7 @@
+# Dumb-9
+
+> Dumb-9 is a shared-screen trivia game.
+
+## Documentation
+
+- [Full guide](https://dumb9.xabi.dev/docs.md): Game rules and how to author and publish JSON and JSONL catalogs.

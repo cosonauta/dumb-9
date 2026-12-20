@@ -198,6 +198,16 @@ export function validate(input) {
   return cards;
 }
 
+function validateEdition(entry, language, data) {
+  checkVersion('catalog', data);
+  const info = entry.languages[language];
+  if (data?.metadata?.language !== language || data.metadata.name !== info.name ||
+      !Array.isArray(data.questions) || data.questions.length !== info.count ||
+      data.questions.some(q => !q?.question || q.language !== undefined))
+    throw Error(`Edition does not match ${entry.slug} (${language}). Try refreshing the repository.`);
+  return validate(data);
+}
+
 export class Library {
   catalogs = new Map(builtins);
   entries = new Map(index.map(entry => [entry.slug, entry]));
@@ -312,8 +322,18 @@ export class Library {
 
   async replaceSource(url, source, invalidate = true) {
     if (!this.storage?.updateSource) throw Error('Enable browser storage to manage catalog repositories.');
+    // Validate the entire bundle before replacing the previous repository and cache.
+    const embedded = source?.embedded;
+    if (embedded) {
+      for (const entry of source.catalogs) {
+        for (const [tag, info] of Object.entries(entry.languages)) {
+          if (info.url === 'self') validateEdition(entry, tag, embedded.get(`${entry.slug}/${tag}`));
+        }
+      }
+      delete source.embedded;
+    }
     if (source) this.assignPrefixes(source);
-    await this.storage.updateSource(url, source, invalidate);
+    await this.storage.updateSource(url, source, invalidate, embedded);
     this.sources.delete(url);
     for (const [id, entry] of this.entries) {
       if (entry.source?.url !== url) continue;
@@ -372,14 +392,8 @@ export class Library {
     const entry = this.entries.get(catalog);
     if (entry.source) {
       const cached = await this.storage.edition(key);
-      const data = cached ?? await fetchEdition(entry.source.url, entry.slug, language, get);
-      checkVersion('catalog', data);
-      const info = entry.languages[language];
-      if (data?.metadata?.language !== language || data.metadata.name !== info.name ||
-          !Array.isArray(data.questions) || data.questions.length !== info.count ||
-          data.questions.some(q => !q?.question || q.language !== undefined))
-        throw Error(`Edition does not match ${entry.slug}/${language}.json. Try refreshing the repository.`);
-      const cards = validate(data);
+      const data = cached ?? await fetchEdition(entry, language, get);
+      const cards = validateEdition(entry, language, data);
       if (!cached) await this.storage.cache(key, data);
       for (const card of cards) {
         card.remoteKey = `${entry.prefix}/${language}/${card.metadata.id}`;

@@ -23,7 +23,7 @@ export async function openStorage() {
     sources: () => request(db.transaction('sources').objectStore('sources').getAll()),
     edition: key => request(db.transaction('editions').objectStore('editions').get(key)),
     cache: (key, data) => request(db.transaction('editions', 'readwrite').objectStore('editions').put(data, key)),
-    updateSource(url, source, invalidate) {
+    updateSource(url, source, invalidate, embedded = []) {
       return new Promise((resolve, reject) => {
         const tx = db.transaction(['sources', 'editions'], 'readwrite');
         tx.oncomplete = resolve;
@@ -31,7 +31,9 @@ export async function openStorage() {
         const sources = tx.objectStore('sources');
         if (source) sources.put(source);
         else sources.delete(url);
-        if (invalidate) tx.objectStore('editions').delete(IDBKeyRange.bound(`${url}#`, `${url}#\uffff`));
+        const editions = tx.objectStore('editions');
+        if (invalidate) editions.delete(IDBKeyRange.bound(`${url}#`, `${url}#\uffff`));
+        for (const [key, data] of embedded) editions.put(data, `${url}#${key}`);
       });
     },
     write(records) {

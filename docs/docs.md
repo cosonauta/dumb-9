@@ -82,12 +82,13 @@ for open answers and purple for choice.
 
 ## Catalog repositories
 
-A **catalog repository** is a public collection of one or more question
+A **catalog repository** is a collection of one or more question
 catalogs. A **catalog** is a set of questions with one or more language editions.
 
 1. Open **Catalogs → Catalog repositories**. Paste a public GitHub repository
    URL such as `https://github.com/owner/repository`, or an HTTPS URL pointing
-   to `index.json`. Select **Add repository**. Repeat for other repositories.
+   to a JSON manifest or a [JSONL bundle](#single-file-jsonl-repositories). Select **Add repository**.
+   Repeat for other repositories.
 2. Go back to **Catalogs** to preview a catalog, or start a **New game**.
    Choose a language and mix any compatible catalogs. External catalogs show
    the repository name after the catalog name. Search includes both names and
@@ -99,8 +100,9 @@ catalogs. A **catalog** is a set of questions with one or more language editions
 
 Repository URLs, metadata, enabled state and downloaded editions are stored
 in IndexedDB for this browser and site address. A new game or game reset keeps
-these settings. Question files are fetched only when opened or played and
-reused across reloads until refresh or removal. If a saved game uses a missing
+these settings. Embedded questions download with the bundle. Separate files
+download when opened or played. Both are reused across reloads until
+refresh or removal. If a saved game uses a missing
 repository, enable it or add the same URL again before resuming. Refreshing
 after a publisher deletes the current question may prevent resuming.
 
@@ -139,9 +141,9 @@ Give the repository a distinct name. A minimal `index.json` for those files is:
 }
 ```
 
-Add a descriptor per catalog. The slug is the folder name (1–80 lowercase
+Add a descriptor per catalog. The slug is the default folder name (1–80 lowercase
 letters, digits or hyphens, starting with a letter or digit). Each language
-key is the canonical tag used in the filename and `metadata.language`.
+key is the canonical tag used in the default filename and `metadata.language`.
 The localized name and count must match the edition's `metadata.name` and
 number of questions. Use the [JSON format](#json-format) below, with `question`
 and `items[].option`. Do not repeat the language on individual questions.
@@ -160,8 +162,77 @@ embeds the descriptors directly in `index.json`.
 
 Limits: 1–500 catalogs per repository, 1 MiB for the manifest, 16 KiB per
 separate descriptor and 5 MiB / 5,000 questions per edition. All files must
-be public UTF-8 JSON. Only register repositories you trust; the host sees
-requests for the manifest and selected editions.
+be UTF-8 JSON readable without signing in. Only register repositories you
+trust; each host sees requests for files it serves.
+
+### Share a collection with one unlisted link
+
+Host a manifest like this at an unpredictable HTTPS address and share just
+that address. Each edition can point to an existing question file on any
+HTTPS host that allows cross-origin requests (CORS).
+
+```json
+{
+  "schemaVersion": 1,
+  "name": "Birthday party",
+  "catalogs": [
+    {
+      "slug": "friends",
+      "languages": {
+        "en": { "name": "Friends", "count": 12, "url": "./party-en.json" },
+        "es": { "name": "Amigos", "count": 10, "url": "https://cdn.example.org/events/amigos.json" }
+      }
+    }
+  ]
+}
+```
+
+Relative paths start beside the file declaring `url` (the manifest or a
+separate `metadata.json`). Omit `url` to use `<slug>/<language>.json` beside
+the manifest. Links cannot contain credentials, query strings or fragments.
+Keep the manifest address and slug stable when moving files; players can
+then select **Refresh** to pick up the new links.
+
+Unlisted links are shareable, not access controls. Use unpredictable paths
+for the question files too. Anyone with a link can copy the content, and
+removing a hosted file does not erase downloaded copies.
+
+### Single-file JSONL repositories
+
+To share the manifest and questions together, publish a UTF-8 file with a URL
+ending in `.jsonl`, such as `https://example.org/unlisted/party.jsonl`.
+Paste that URL into **Catalogs → Catalog repositories**. The app downloads
+the whole bundle on add or refresh. The same unlisted-link caveats apply.
+
+1. **First line:** write a regular repository manifest. For each edition
+   included in the file, set `"url": "self"` directly in its language entry.
+2. **Following lines:** write one complete edition per line, in any order.
+   Add a top-level `slug` matching its catalog. Keep the edition's usual
+   `metadata` and `questions`. Each `self` needs exactly one matching
+   `slug` and `metadata.language`; the name and question count must agree.
+3. Use `"schemaVersion": 1` on every line. Each line must be a complete
+   JSON object, without blank lines. A final newline is fine.
+
+For example, run this from the project root with `jq` to create a playable
+three-line bundle from the tutorial manifest and its two language files:
+
+```sh
+{
+  jq -c '(.catalogs[].languages[].url) = "self"' docs/catalogs/index.json
+  jq -c '. + {slug: "generic"}' docs/catalogs/generic/en.json docs/catalogs/generic/es.json
+} > party.jsonl
+```
+
+You can mix embedded editions with links or default paths in the same
+manifest. Only include lines for `self` editions. Use `./self` to link to a
+file literally named `self`. Regular JSON manifests and separate
+`metadata.json` files cannot declare embedded editions.
+
+Limits: 20 MiB per bundle, 1 MiB for the first line and 5 MiB per edition.
+The app validates all embedded questions before replacing a saved bundle.
+If validation fails, the previous version remains available.
+
+### Hosting options
 
 - **GitHub:** put `index.json` at the root of the default branch and paste
   the repository URL. For a subdirectory or specific branch, use the raw
