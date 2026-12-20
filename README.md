@@ -2,6 +2,8 @@
 
 **Ten answers. We miscounted.**
 
+[Play Dumb-9](https://dumb9.xabi.dev/)
+
 Dumb-9 is a pass-and-play trivia game for 2–4 players or teams. Pick an
 answer and risk your points, or pass and keep them. If you've played Smart10,
 you already know how to play Dumb-9.
@@ -92,6 +94,7 @@ Running the app, game tests or authoring validator does not require npm install.
 
 ## GitHub Pages
 
-The static site is ready to publish from `main` → `/docs` using **Deploy from
-a branch**. All asset URLs are relative so the game works under `/dumb-9/`.
+GitHub Pages publishes `main` → `/docs` using **Deploy from a branch**.
+`docs/CNAME` sets the custom domain `dumb9.xabi.dev`. Its DNS CNAME points
+to `cosonauta.github.io`. Keep asset URLs relative for subpath hosting.
 Only put public catalogs in `docs/catalogs/`.
