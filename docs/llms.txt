@@ -1,0 +1,22 @@
+# Dumb-9
+
+> Dumb-9 is a shared-screen trivia game. Each card has one question and ten options with answers. Start with the Markdown guide to play or publish question catalogs.
+
+## Documentation
+
+- [Full guide](https://dumb9.xabi.dev/docs.md): Game rules, catalog authoring, validation and hosting.
+- [Question format](https://dumb9.xabi.dev/docs.md#json-format): Question types, IDs, options and answers.
+- [Catalog repositories](https://dumb9.xabi.dev/docs.md#catalog-repositories): Publish a JSON manifest with separate or linked language editions.
+- [Single-file JSONL repositories](https://dumb9.xabi.dev/docs.md#single-file-jsonl-repositories): Use `"url": "self"` in the first-line manifest and match each embedded edition by slug and language.
+
+## JSON schemas
+
+- [Repository manifest](https://dumb9.xabi.dev/schemas/repository.v1.schema.json)
+- [Catalog metadata](https://dumb9.xabi.dev/schemas/metadata.v1.schema.json)
+- [Language edition](https://dumb9.xabi.dev/schemas/catalog.v1.schema.json)
+
+## Examples
+
+- [Tutorial manifest](https://dumb9.xabi.dev/catalogs/index.json)
+- [English edition](https://dumb9.xabi.dev/catalogs/generic/en.json)
+- [Spanish edition](https://dumb9.xabi.dev/catalogs/generic/es.json)
