@@ -1,0 +1,97 @@
+# Dumb-9
+
+**Ten answers. We miscounted.**
+
+Dumb-9 is a pass-and-play trivia game for 2–4 players or teams. Pick an
+answer and risk your points, or pass and keep them. If you've played Smart10,
+you already know how to play Dumb-9.
+
+Serve the `docs/` directory over HTTP or HTTPS,
+including `catalogs/`. Any static host with JavaScript MIME support for `.mjs`
+works. See [the player and catalog guide](docs/docs.md) for rules and JSON examples.
+
+## Local development
+
+Run from the repository root. No build or package installation is required.
+
+Catalog search loads [Fuse.js 7.5.0](https://www.fusejs.io/) (Apache-2.0)
+from jsDelivr when a catalog picker opens. If the CDN fails or takes over
+two seconds, search uses the local copy. Tests also use that copy.
+Keep the CDN version in `docs/search.mjs` in sync with `dist/fuse.min.mjs`
+and `LICENSE` from the npm package in `docs/vendor/fuse.js/`.
+
+```sh
+python3 -m http.server 4192 --bind 127.0.0.1 --directory docs
+```
+
+Open <http://127.0.0.1:4192/>. Browser storage is scoped to the origin.
+Only the selected language files are fetched. Local imports override matching
+ULIDs and survive reloads in IndexedDB. Export them to back up or transfer.
+
+**Catalogs → Catalog repositories** connects multiple public GitHub, S3 or
+other HTTPS collections. See [connecting and publishing repositories](docs/docs.md#catalog-repositories)
+for the manifest format, browser caching and CORS. The generated
+[`index.json`](docs/catalogs/index.json) and its catalog folders can also be
+published as a standalone repository. `owners.mjs` is only used by this app.
+
+Generic / General is the bundled tutorial and UI reference deck. Test both
+views with **Catalogs → First card**, including the long history and science
+cards. Use catalog repositories for additional question sets. Tests
+generate additional imports with `tests/fixtures/catalogs.mjs`.
+
+To bundle a catalog, add `docs/catalogs/<slug>/<language>.json`, for example
+`docs/catalogs/generic/es.json`. Use a stable lowercase directory slug and a
+canonical language tag such as `es` or `pt-BR`. Use top-level `"schemaVersion": 1`
+in each document. See [versions and JSON Schemas](docs/docs.md#versions-and-json-schemas).
+Provide a localized
+`metadata.name`, matching `metadata.language`, and nonempty `questions`.
+Each edition stands alone: languages need not have the same questions or
+counts. Never reuse IDs across files. The generated index lists each edition's
+name and count. `owners.mjs` is loaded for imports retaining IDs and migration
+of older local overrides.
+An optional [`metadata.json`](docs/docs.md#shared-catalog-details-optional)
+beside the editions provides an SVG icon and localized search tags. One
+catalog may set `tutorial` to `true` there for first placement and gameplay tips.
+Regenerate and commit
+`docs/catalogs/index.json` and `docs/catalogs/owners.mjs` after adding, removing
+or renaming catalogs, editing shared metadata, or changing IDs or languages:
+
+```sh
+node scripts/validate-catalogs.mjs
+node scripts/catalog-index.mjs
+node --test tests/*.test.mjs
+```
+
+The validator is read-only. With no arguments it checks every bundled JSON
+file. To check a draft, pass one or more paths or `-` for standard input:
+
+```sh
+node scripts/validate-catalogs.mjs docs/catalogs/generic/es.json
+```
+
+It reports errors by file and one-based question/item number, checks ID
+uniqueness across the supplied files, and exits nonzero on failure. Run the
+full check before publishing. See [authoring limits](docs/docs.md#questions).
+
+## Continuous integration
+
+GitHub Actions runs these checks on every push and pull request with Node.js 24:
+
+```sh
+node scripts/validate-catalogs.mjs
+node scripts/catalog-index.mjs --check
+npm ci --ignore-scripts
+npm run check:schemas
+node --test tests/*.test.mjs
+```
+
+`--check` compares both generated files without modifying them.
+Ajv is a development dependency only. The schema check validates the manifest,
+metadata, language files and exported editions against [the schemas](docs/schemas/).
+Running the app, game tests or authoring validator does not require npm install.
+
+## GitHub Pages
+
+The static site is ready to publish from `main` → `/docs` using **Deploy from
+a branch**. All asset URLs are relative so the game works under `/dumb-9/`.
+Only put public catalogs in `docs/catalogs/`.

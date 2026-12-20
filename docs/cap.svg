@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -68 170 148">
+  <path fill="#172580" d="M-85 0v12a85 68 0 0 0 170 0V0Z"/>
+  <ellipse rx="85" ry="68" fill="#2447ff"/>
+  <path fill="#fff9e8" fill-rule="evenodd" d="M-13 48 8 14C-16 20-35 7-35-14C-35-34-19-48 1-48C23-48 37-33 37-15Q37-3 26 15L6 48ZM-13-15A14 13 0 1 0 15-15A14 13 0 1 0-13-15Z"/>
+</svg>

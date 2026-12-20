@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "General",
+    "language": "es"
+  },
+  "questions": [
+    {
+      "id": "01MA7HRHDQH0RWKPV862XWFKTZ",
+      "question": "¿Cuáles de estos animales son mamíferos?",
+      "items": [
+        {"option":"Delfín","answer":true},
+        {"option":"Tiburón","answer":false},
+        {"option":"Murciélago","answer":true},
+        {"option":"Pingüino","answer":false},
+        {"option":"Tortuga","answer":false},
+        {"option":"Nutria","answer":true},
+        {"option":"Ballena","answer":true},
+        {"option":"Rana","answer":false},
+        {"option":"Avestruz","answer":false},
+        {"option":"Tigre","answer":true}
+      ],
+      "type": "truth"
+    },
+    {
+      "id": "01MA7HRHDQS4B2JTNASZ3DY098",
+      "type": "number",
+      "answerType": "number",
+      "question": "¿Cuántos hay? Haz las cuentas en una noche de juegos.",
+      "items": [
+        {"option":"Casillas de un tablero de ajedrez","answer":64},
+        {"option":"Puntos en total en las seis caras de un dado común","answer":21},
+        {"option":"Palos de una baraja francesa","answer":4},
+        {"option":"Fichas de un dominó de doble seis","answer":28},
+        {"option":"Casillas de un sudoku clásico","answer":81},
+        {"option":"Peones por bando al empezar una partida de ajedrez","answer":8},
+        {"option":"Reyes de un juego de ajedrez estándar","answer":2},
+        {"option":"Casillas de una cuadrícula clásica de tres en raya","answer":9},
+        {"option":"Puntos por el centro interior en dardos estándar","answer":50},
+        {"option":"Cartas de una baraja francesa completa sin comodines","answer":52}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQJKKFQ2E9VAKQ49AR",
+      "type": "open",
+      "question": "¿De qué país es capital esta ciudad?",
+      "items": [
+        {"option":"Canberra","answer":"Australia"},
+        {"option":"Rabat","answer":"Marruecos"},
+        {"option":"Lima","answer":"Perú"},
+        {"option":"Hanói","answer":"Vietnam"},
+        {"option":"Ottawa","answer":"Canadá"},
+        {"option":"Reikiavik","answer":"Islandia"},
+        {"option":"Nairobi","answer":"Kenia"},
+        {"option":"Lisboa","answer":"Portugal"},
+        {"option":"Wellington","answer":"Nueva Zelanda"},
+        {"option":"Seúl","answer":"Corea del Sur"}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQ6Q5TQQ60R5B6QTES",
+      "type": "order",
+      "answerType": "number",
+      "question": "Ordena estas unidades de tiempo de menor (1) a mayor (10).",
+      "items": [
+        {"option":"Semana","answer":6},
+        {"option":"Milisegundo","answer":1},
+        {"option":"Siglo","answer":9},
+        {"option":"Hora","answer":4},
+        {"option":"Año","answer":7},
+        {"option":"Minuto","answer":3},
+        {"option":"Milenio","answer":10},
+        {"option":"Día","answer":5},
+        {"option":"Segundo","answer":2},
+        {"option":"Década","answer":8}
+      ]
+    },
+    {
+      "id": "01MA9JJWZB9H0J6D6E27JN5WB2",
+      "type": "period",
+      "question": "¿En qué década se logró cada uno de estos hitos por primera vez?",
+      "items": [
+        {"option":"Una persona pisa la Luna","answer":"1960"},
+        {"option":"Vuelo a motor de los hermanos Wright","answer":"1900"},
+        {"option":"Venta de discos compactos de música","answer":"1980"},
+        {"option":"Juegos Olímpicos modernos en Atenas","answer":"1890"},
+        {"option":"El Sputnik 1 entra en órbita","answer":"1950"},
+        {"option":"Circulación de billetes y monedas de euro","answer":"2000"},
+        {"option":"Vuelo sin escalas y en solitario de Nueva York a París","answer":"1920"},
+        {"option":"Primer Mundial masculino de fútbol de la FIFA","answer":"1930"},
+        {"option":"Acceso público a la World Wide Web","answer":"1990"},
+        {"option":"Un vehículo de exploración recorre la Luna","answer":"1970"}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQST9T8DZQPPCPP7WE",
+      "type": "color",
+      "answerType": "svg-image",
+      "question": "¿De qué color es esta parte de cada bandera nacional?",
+      "items": [
+        {"option":"Japón: disco central","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#DC2034\"/></svg>","alt":"Rojo"}},
+        {"option":"Brasil: rombo","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFEA00\"/></svg>","alt":"Amarillo"}},
+        {"option":"Canadá: fondo detrás de la hoja de arce","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFFFFF\"/></svg>","alt":"Blanco"}},
+        {"option":"Irlanda: franja más alejada del asta","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FF7800\"/></svg>","alt":"Naranja"}},
+        {"option":"Italia: franja junto al asta","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#009653\"/></svg>","alt":"Verde"}},
+        {"option":"Grecia: cuadrado detrás de la cruz","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#1666D4\"/></svg>","alt":"Azul"}},
+        {"option":"Alemania: franja superior","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#000000\"/></svg>","alt":"Negro"}},
+        {"option":"Bangladés: fondo detrás del disco","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#009653\"/></svg>","alt":"Verde"}},
+        {"option":"Vietnam: estrella","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFEA00\"/></svg>","alt":"Amarillo"}},
+        {"option":"Suiza: cruz","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFFFFF\"/></svg>","alt":"Blanco"}}
+      ]
+    },
+    {
+      "id": "01MA866DW45SWAKHXRHJXWS5TD",
+      "type": "choice",
+      "question": "¿Es cada animal un mamífero, un reptil o ninguno de los dos?",
+      "choices": [
+        "Mamífero",
+        "Reptil",
+        "Ninguno"
+      ],
+      "items": [
+        {"option":"Delfín","answer":"Mamífero"},
+        {"option":"Cocodrilo","answer":"Reptil"},
+        {"option":"Pingüino","answer":"Ninguno"},
+        {"option":"Murciélago","answer":"Mamífero"},
+        {"option":"Rana","answer":"Ninguno"},
+        {"option":"Tortuga","answer":"Reptil"},
+        {"option":"Ornitorrinco","answer":"Mamífero"},
+        {"option":"Tiburón","answer":"Ninguno"},
+        {"option":"Geco","answer":"Reptil"},
+        {"option":"Nutria","answer":"Mamífero"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZB7C3EZQGRNR5PH1HZ",
+      "type": "choice",
+      "choices": [
+        "Perro",
+        "Gato"
+      ],
+      "question": "¿Cada raza es de perro o de gato?",
+      "items": [
+        {"option":"Beagle","answer":"Perro"},
+        {"option":"Maine Coon","answer":"Gato"},
+        {"option":"Siamés","answer":"Gato"},
+        {"option":"Basenji","answer":"Perro"},
+        {"option":"Whippet","answer":"Perro"},
+        {"option":"Ragdoll","answer":"Gato"},
+        {"option":"Akita","answer":"Perro"},
+        {"option":"Sphynx","answer":"Gato"},
+        {"option":"Bengalí","answer":"Gato"},
+        {"option":"Dálmata","answer":"Perro"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZBG92R6Q2MC7J0NFB8",
+      "type": "choice",
+      "choices": [
+        "África",
+        "Asia",
+        "Europa",
+        "Oceanía",
+        "Antártida"
+      ],
+      "question": "¿En qué continente está cada lugar?",
+      "items": [
+        {"option":"Kioto","answer":"Asia"},
+        {"option":"Polo sur geográfico","answer":"Antártida"},
+        {"option":"Dakar","answer":"África"},
+        {"option":"Helsinki","answer":"Europa"},
+        {"option":"Sídney","answer":"Oceanía"},
+        {"option":"Monte Kilimanjaro","answer":"África"},
+        {"option":"Base McMurdo","answer":"Antártida"},
+        {"option":"Praga","answer":"Europa"},
+        {"option":"Auckland","answer":"Oceanía"},
+        {"option":"Bombay","answer":"Asia"}
+      ]
+    },
+    {
+      "id": "01MA7JKHYS8Y7F94GERRJX0W0A",
+      "type": "open",
+      "optionType": "svg-image",
+      "question": "¿Cómo se llama cada figura geométrica?",
+      "items": [
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"43\" fill=\"#2367C9\"/></svg>","alt":"Disco redondo"},"answer":"Círculo"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 7L96 88H4Z\" fill=\"#2367C9\"/></svg>","alt":"Tres lados rectos"},"answer":"Triángulo"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect x=\"11\" y=\"11\" width=\"78\" height=\"78\" fill=\"#2367C9\"/></svg>","alt":"Cuatro lados iguales y cuatro ángulos rectos"},"answer":"Cuadrado"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 4L94 36L77 88H23L6 36Z\" fill=\"#2367C9\"/></svg>","alt":"Cinco lados rectos"},"answer":"Pentágono"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 50A45 28 0 1 0 95 50A45 28 0 1 0 5 50Z\" fill=\"#2367C9\"/></svg>","alt":"Un círculo estirado horizontalmente"},"answer":"Elipse"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 50L28 11H72L95 50L72 89H28Z\" fill=\"#2367C9\"/></svg>","alt":"Seis lados rectos"},"answer":"Hexágono"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 5L82 50L50 95L18 50Z\" fill=\"#2367C9\"/></svg>","alt":"Cuatro lados iguales y dos ángulos agudos"},"answer":"Rombo"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M32 6H68L94 32V68L68 94H32L6 68V32Z\" fill=\"#2367C9\"/></svg>","alt":"Ocho lados rectos"},"answer":"Octágono"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 73A45 45 0 0 1 95 73Z\" fill=\"#2367C9\"/></svg>","alt":"Medio disco"},"answer":"Semicírculo"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M28 17H72L96 83H4Z\" fill=\"#2367C9\"/></svg>","alt":"Cuatro lados con un solo par paralelo"},"answer":"Trapecio"}
+      ]
+    },
+    {
+      "id": "01MA7JKHYSVWVB7CVNYYPS1VX8",
+      "type": "open",
+      "optionType": "number",
+      "question": "¿Qué elemento tiene este número atómico?",
+      "items": [
+        {"option":8,"answer":"Oxígeno"},
+        {"option":79,"answer":"Oro"},
+        {"option":6,"answer":"Carbono"},
+        {"option":26,"answer":"Hierro"},
+        {"option":1,"answer":"Hidrógeno"},
+        {"option":11,"answer":"Sodio"},
+        {"option":2,"answer":"Helio"},
+        {"option":47,"answer":"Plata"},
+        {"option":7,"answer":"Nitrógeno"},
+        {"option":29,"answer":"Cobre"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZBJ68GKFP0B1PYV04X",
+      "type": "open",
+      "answerType": "svg-image",
+      "question": "Dibuja o describe el símbolo habitual de cada función de un reproductor multimedia.",
+      "items": [
+        {"option":"Reproducir","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M26 12L84 50 26 88Z\"/></svg>","alt":"Triángulo hacia la derecha"}},
+        {"option":"Pausar","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M20 14H42V86H20ZM58 14H80V86H58Z\"/></svg>","alt":"Dos barras verticales"}},
+        {"option":"Detener","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M16 16H84V84H16Z\"/></svg>","alt":"Cuadrado"}},
+        {"option":"Grabar","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#cc2939\" d=\"M50 12A38 38 0 1 1 50 88A38 38 0 1 1 50 12\"/></svg>","alt":"Círculo rojo"}},
+        {"option":"Avance rápido","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M6 17L50 50 6 83ZM50 17L94 50 50 83Z\"/></svg>","alt":"Dos triángulos a la derecha"}},
+        {"option":"Rebobinar","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M94 17L50 50 94 83ZM50 17L6 50 50 83Z\"/></svg>","alt":"Dos triángulos a la izquierda"}},
+        {"option":"Pista siguiente","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M14 15L70 50 14 85ZM72 15H86V85H72Z\"/></svg>","alt":"Triángulo a la derecha y barra"}},
+        {"option":"Pista anterior","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M86 15L30 50 86 85ZM14 15H28V85H14Z\"/></svg>","alt":"Barra y triángulo a la izquierda"}},
+        {"option":"Expulsar disco","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M50 12L90 62H10ZM10 72H90V86H10Z\"/></svg>","alt":"Triángulo sobre una barra"}},
+        {"option":"Silenciar","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M7 36H24L48 15V85L24 64H7ZM59 35L65 29L77 42L89 29L95 35L83 50L95 65L89 71L77 58L65 71L59 65L71 50Z\"/></svg>","alt":"Altavoz con una cruz"}}
+      ]
+    },
+    {
+      "id": "01MA9JJWZBW1Y28FZRSXXVSE9J",
+      "type": "open",
+      "origin": "William Shakespeare · Fragmentos de teatro, traducción libre",
+      "question": "¿En qué obra de Shakespeare aparece cada frase?",
+      "items": [
+        {"option":"Ser o no ser: esa es la cuestión","answer":"Hamlet"},
+        {"option":"¡Oh, Romeo, Romeo! ¿Por qué eres Romeo?","answer":"Romeo y Julieta"},
+        {"option":"¡Fuera, maldita mancha! ¡Fuera, digo!","answer":"Macbeth"},
+        {"option":"¿Tú también, Bruto?","answer":"Julio César"},
+        {"option":"¡Un caballo! ¡Mi reino por un caballo!","answer":"Ricardo III"},
+        {"option":"El mundo entero es un escenario","answer":"Como gustéis"},
+        {"option":"Si la música alimenta el amor, seguid tocando","answer":"Noche de reyes"},
+        {"option":"Somos de la misma materia que los sueños","answer":"La tempestad"},
+        {"option":"El camino del amor verdadero nunca fue fácil","answer":"Sueño de una noche de verano"},
+        {"option":"Una vez más a la brecha, queridos amigos, una vez más","answer":"Enrique V"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZBGP2RYQPSW018BS1S",
+      "type": "open",
+      "question": "Identifica la teoría, ley o principio científico que se describe.",
+      "items": [
+        {"option":"Einstein: la gravedad como curvatura del espacio-tiempo","answer":"Teoría de la relatividad general"},
+        {"option":"Newton: atracción entre dos masas","answer":"Ley de gravitación universal"},
+        {"option":"Darwin: se propagan rasgos que dan ventaja","answer":"Selección natural"},
+        {"option":"El empuje iguala al peso del fluido desplazado","answer":"Principio de Arquímedes"},
+        {"option":"Voltaje igual a intensidad por resistencia","answer":"Ley de Ohm"},
+        {"option":"La energía no se crea ni se destruye","answer":"Conservación de la energía"},
+        {"option":"Newton: reacción igual y opuesta","answer":"Tercera ley de Newton"},
+        {"option":"A temperatura fija, presión inversa al volumen","answer":"Ley de Boyle-Mariotte"},
+        {"option":"Heisenberg: límites en posición y momento","answer":"Principio de incertidumbre"},
+        {"option":"La capa externa terrestre se divide en placas móviles","answer":"Tectónica de placas"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZB0ARMMQTH4T3NPFZV",
+      "type": "truth",
+      "question": "¿Cuáles de estas afirmaciones sobre hechos de la historia global son verdaderas y cuáles son falsas?",
+      "items": [
+        {"option":"El muro de Berlín cayó antes de la misión del Apolo 11.","answer":false},
+        {"option":"El Titanic se hundió en su viaje inaugural.","answer":true},
+        {"option":"La Revolución francesa comenzó en 1789.","answer":true},
+        {"option":"Los aztecas construyeron Machu Picchu.","answer":false},
+        {"option":"Los Juegos Olímpicos antiguos nacieron en Roma.","answer":false},
+        {"option":"La Carta Magna se selló en 1215.","answer":true},
+        {"option":"Las Naciones Unidas se fundaron en 1945.","answer":true},
+        {"option":"Napoleón ganó la batalla de Waterloo.","answer":false},
+        {"option":"Cleopatra vivió antes de la Gran Pirámide de Guiza.","answer":false},
+        {"option":"Los hermanos Wright lograron volar con motor en 1903.","answer":true}
+      ]
+    }
+  ]
+}

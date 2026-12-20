@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dumb-9 catalog metadata v1",
+  "description": "Shared catalog details. For a repository listing only folder names, include languages. The bundled index generator derives languages from the edition files.",
+  "type": "object",
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": { "const": 1 }
+  },
+  "allOf": [{ "$ref": "#/$defs/details" }],
+  "$defs": {
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$", "maxLength": 64 },
+    "name": { "type": "string", "pattern": "\\S", "maxLength": 60 },
+    "details": {
+      "type": "object",
+      "properties": {
+        "tutorial": { "type": "boolean" },
+        "icon": {
+          "type": "object",
+          "required": ["svg", "alt"],
+          "properties": {
+            "svg": { "type": "string", "pattern": "^\\s*<svg\\s", "maxLength": 2048 },
+            "alt": { "type": "string", "pattern": "\\S", "maxLength": 100 }
+          }
+        },
+        "tags": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/language" },
+          "additionalProperties": {
+            "type": "array", "maxItems": 12, "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^\\S(?:.*\\S)?$", "maxLength": 32 }
+          }
+        },
+        "languages": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/language" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["name", "count"],
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "count": { "type": "integer", "minimum": 1, "maximum": 5000 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Validate bundled catalogs
+        run: node scripts/validate-catalogs.mjs
+      - name: Check generated catalog indexes
+        run: node scripts/catalog-index.mjs --check
+      - name: Install schema checker
+        run: npm ci --ignore-scripts
+      - name: Check JSON Schemas and catalog exports
+        run: npm run check:schemas
+      - name: Run tests
+        run: node --test tests/*.test.mjs

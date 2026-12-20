@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dumb-9 question catalog v1",
+  "description": "One language edition. Type defaults may be set in metadata and overridden on each question.",
+  "type": "object",
+  "required": ["schemaVersion", "metadata", "questions"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "metadata": {
+      "type": "object",
+      "required": ["name", "language"],
+      "properties": {
+        "name": { "type": "string", "pattern": "\\S", "maxLength": 60 },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$", "maxLength": 64 },
+        "id": false, "items": false, "question": false, "prompt": false, "choices": false, "metadata": false
+      },
+      "allOf": [{ "$ref": "#/$defs/defaults" }]
+    },
+    "questions": {
+      "type": "array", "minItems": 1, "maxItems": 5000,
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "if": { "properties": { "metadata": { "type": "object", "required": ["type"] } } },
+  "else": {
+    "properties": {
+      "questions": { "type": "array", "items": { "type": "object", "required": ["type"] } }
+    }
+  },
+  "$defs": {
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "type": { "enum": ["truth", "number", "period", "order", "color", "open", "choice"] },
+        "optionType": { "enum": ["text", "string", "number", "svg-image"] },
+        "answerType": { "enum": ["text", "string", "number", "boolean", "svg-image"] },
+        "origin": { "type": "string", "pattern": "\\S", "maxLength": 500 },
+        "questionType": false
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["svg", "alt"],
+      "properties": {
+        "svg": { "type": "string", "pattern": "^\\s*<svg\\s", "maxLength": 12000 },
+        "alt": { "type": "string", "pattern": "\\S", "maxLength": 100 }
+      }
+    },
+    "answerText": { "type": "string", "pattern": "\\S", "maxLength": 32 },
+    "item": {
+      "type": "object",
+      "required": ["option", "answer"],
+      "properties": {
+        "option": {
+          "oneOf": [
+            { "type": "string", "pattern": "\\S", "maxLength": 55 },
+            { "type": "number" },
+            { "$ref": "#/$defs/image" }
+          ]
+        },
+        "answer": {
+          "oneOf": [
+            { "$ref": "#/$defs/answerText" },
+            { "type": "number" },
+            { "type": "boolean" },
+            { "$ref": "#/$defs/image" }
+          ]
+        },
+        "clue": false, "label": false
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "question", "items"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$" },
+        "question": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+        "items": {
+          "type": "array", "minItems": 10, "maxItems": 10, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/item" }
+        },
+        "choices": {
+          "type": "array", "minItems": 2, "maxItems": 5, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/answerText" }
+        },
+        "metadata": false, "language": false, "prompt": false
+      },
+      "allOf": [
+        { "$ref": "#/$defs/defaults" },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "choice" } } },
+          "then": {
+            "required": ["choices"],
+            "properties": {
+              "answerType": { "enum": ["text", "string"] },
+              "items": { "type": "array", "items": { "type": "object", "properties": { "answer": { "$ref": "#/$defs/answerText" } } } }
+            }
+          },
+          "else": { "if": { "required": ["type"] }, "then": { "properties": { "choices": false } } }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "truth" } } },
+          "then": {
+            "properties": {
+              "answerType": { "const": "boolean" },
+              "items": { "type": "array", "items": { "type": "object", "properties": { "answer": { "type": "boolean" } } } }
+            }
+          }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "number" } } },
+          "then": {
+            "properties": {
+              "answerType": { "const": "number" },
+              "items": { "type": "array", "items": { "type": "object", "properties": { "answer": { "type": "number" } } } }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

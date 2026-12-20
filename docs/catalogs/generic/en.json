@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "name": "Generic",
+    "language": "en"
+  },
+  "questions": [
+    {
+      "id": "01MA7HRHDQM0XY2ZHBMT9XCAE5",
+      "question": "Which of these animals are mammals?",
+      "items": [
+        {"option":"Dolphin","answer":true},
+        {"option":"Shark","answer":false},
+        {"option":"Bat","answer":true},
+        {"option":"Penguin","answer":false},
+        {"option":"Turtle","answer":false},
+        {"option":"Otter","answer":true},
+        {"option":"Whale","answer":true},
+        {"option":"Frog","answer":false},
+        {"option":"Ostrich","answer":false},
+        {"option":"Tiger","answer":true}
+      ],
+      "type": "truth"
+    },
+    {
+      "id": "01MA7HRHDQQY1QQ973KY8Q1G71",
+      "type": "number",
+      "answerType": "number",
+      "question": "How many? Count your way through game night.",
+      "items": [
+        {"option":"Squares on a chessboard (individual spaces)","answer":64},
+        {"option":"Pips on all six faces of a standard die combined","answer":21},
+        {"option":"Suits in a French deck of cards","answer":4},
+        {"option":"Tiles in a double-six domino set","answer":28},
+        {"option":"Cells in a standard Sudoku grid","answer":81},
+        {"option":"Pawns per side at the start of chess","answer":8},
+        {"option":"Kings in a standard chess set","answer":2},
+        {"option":"Spaces in a classic tic-tac-toe grid","answer":9},
+        {"option":"Points for the inner bull in standard darts","answer":50},
+        {"option":"Cards in a full French deck without jokers","answer":52}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQ3WMW93REQG8N5QCQ",
+      "type": "open",
+      "question": "Which country has this capital?",
+      "items": [
+        {"option":"Canberra","answer":"Australia"},
+        {"option":"Rabat","answer":"Morocco"},
+        {"option":"Lima","answer":"Peru"},
+        {"option":"Hanoi","answer":"Vietnam"},
+        {"option":"Ottawa","answer":"Canada"},
+        {"option":"Reykjavík","answer":"Iceland"},
+        {"option":"Nairobi","answer":"Kenya"},
+        {"option":"Lisbon","answer":"Portugal"},
+        {"option":"Wellington","answer":"New Zealand"},
+        {"option":"Seoul","answer":"South Korea"}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQCAS0T45GDY6XECTK",
+      "type": "order",
+      "answerType": "number",
+      "question": "Rank these units of time from shortest (1) to longest (10).",
+      "items": [
+        {"option":"Week","answer":6},
+        {"option":"Millisecond","answer":1},
+        {"option":"Century","answer":9},
+        {"option":"Hour","answer":4},
+        {"option":"Year","answer":7},
+        {"option":"Minute","answer":3},
+        {"option":"Millennium","answer":10},
+        {"option":"Day","answer":5},
+        {"option":"Second","answer":2},
+        {"option":"Decade","answer":8}
+      ]
+    },
+    {
+      "id": "01MA9JJWZ3QWQ9T2JJGH940Z3M",
+      "type": "period",
+      "question": "In which decade did each of these firsts happen?",
+      "items": [
+        {"option":"Human steps on the Moon","answer":"1960s"},
+        {"option":"Powered flight by the Wright brothers","answer":"1900s"},
+        {"option":"Commercial compact discs go on sale","answer":"1980s"},
+        {"option":"Modern Olympic Games in Athens","answer":"1890s"},
+        {"option":"Sputnik 1 enters orbit","answer":"1950s"},
+        {"option":"The euro enters circulation as cash","answer":"2000s"},
+        {"option":"Solo nonstop flight from New York to Paris","answer":"1920s"},
+        {"option":"First FIFA men’s World Cup","answer":"1930s"},
+        {"option":"The World Wide Web opens to the public","answer":"1990s"},
+        {"option":"A rover drives on the Moon","answer":"1970s"}
+      ]
+    },
+    {
+      "id": "01MA7HRHDQK22YH7JJ2G7XR0YD",
+      "type": "color",
+      "answerType": "svg-image",
+      "question": "What color is this part of each national flag?",
+      "items": [
+        {"option":"Japan: central disc","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#DC2034\"/></svg>","alt":"Red"}},
+        {"option":"Brazil: diamond","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFEA00\"/></svg>","alt":"Yellow"}},
+        {"option":"Canada: field behind the maple leaf","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFFFFF\"/></svg>","alt":"White"}},
+        {"option":"Ireland: stripe farthest from the pole","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FF7800\"/></svg>","alt":"Orange"}},
+        {"option":"Italy: stripe next to the pole","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#009653\"/></svg>","alt":"Green"}},
+        {"option":"Greece: square behind the cross","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#1666D4\"/></svg>","alt":"Blue"}},
+        {"option":"Germany: top stripe","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#000000\"/></svg>","alt":"Black"}},
+        {"option":"Bangladesh: field behind the disc","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#009653\"/></svg>","alt":"Green"}},
+        {"option":"Vietnam: star","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFEA00\"/></svg>","alt":"Yellow"}},
+        {"option":"Switzerland: cross","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"#777777\"/><circle cx=\"50\" cy=\"50\" r=\"44\" fill=\"#FFFFFF\"/></svg>","alt":"White"}}
+      ]
+    },
+    {
+      "id": "01MA866DW0T64CEMG74BQG1BFS",
+      "type": "choice",
+      "question": "Is each animal a mammal, a reptile or neither?",
+      "choices": [
+        "Mammal",
+        "Reptile",
+        "Neither"
+      ],
+      "items": [
+        {"option":"Dolphin","answer":"Mammal"},
+        {"option":"Crocodile","answer":"Reptile"},
+        {"option":"Penguin","answer":"Neither"},
+        {"option":"Bat","answer":"Mammal"},
+        {"option":"Frog","answer":"Neither"},
+        {"option":"Turtle","answer":"Reptile"},
+        {"option":"Platypus","answer":"Mammal"},
+        {"option":"Shark","answer":"Neither"},
+        {"option":"Gecko","answer":"Reptile"},
+        {"option":"Otter","answer":"Mammal"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZA812HNYCTN1NRXMS3",
+      "type": "choice",
+      "choices": [
+        "Dog",
+        "Cat"
+      ],
+      "question": "Is each breed a dog or a cat?",
+      "items": [
+        {"option":"Beagle","answer":"Dog"},
+        {"option":"Maine Coon","answer":"Cat"},
+        {"option":"Siamese","answer":"Cat"},
+        {"option":"Basenji","answer":"Dog"},
+        {"option":"Whippet","answer":"Dog"},
+        {"option":"Ragdoll","answer":"Cat"},
+        {"option":"Akita","answer":"Dog"},
+        {"option":"Sphynx","answer":"Cat"},
+        {"option":"Bengal","answer":"Cat"},
+        {"option":"Dalmatian","answer":"Dog"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZABTZ3TT5RPXRSG3QY",
+      "type": "choice",
+      "choices": [
+        "Africa",
+        "Asia",
+        "Europe",
+        "Oceania",
+        "Antarctica"
+      ],
+      "question": "On which continent is each place?",
+      "items": [
+        {"option":"Kyoto","answer":"Asia"},
+        {"option":"South Pole","answer":"Antarctica"},
+        {"option":"Dakar","answer":"Africa"},
+        {"option":"Helsinki","answer":"Europe"},
+        {"option":"Sydney","answer":"Oceania"},
+        {"option":"Mount Kilimanjaro","answer":"Africa"},
+        {"option":"McMurdo Station","answer":"Antarctica"},
+        {"option":"Prague","answer":"Europe"},
+        {"option":"Auckland","answer":"Oceania"},
+        {"option":"Mumbai","answer":"Asia"}
+      ]
+    },
+    {
+      "id": "01MA7JKHYSDGZCV88BBMECW8EG",
+      "type": "open",
+      "optionType": "svg-image",
+      "question": "Name each geometric shape.",
+      "items": [
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"43\" fill=\"#2367C9\"/></svg>","alt":"Round disk"},"answer":"Circle"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 7L96 88H4Z\" fill=\"#2367C9\"/></svg>","alt":"Three straight sides"},"answer":"Triangle"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><rect x=\"11\" y=\"11\" width=\"78\" height=\"78\" fill=\"#2367C9\"/></svg>","alt":"Four equal sides and four right angles"},"answer":"Square"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 4L94 36L77 88H23L6 36Z\" fill=\"#2367C9\"/></svg>","alt":"Five straight sides"},"answer":"Pentagon"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 50A45 28 0 1 0 95 50A45 28 0 1 0 5 50Z\" fill=\"#2367C9\"/></svg>","alt":"A circle stretched horizontally"},"answer":"Ellipse"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 50L28 11H72L95 50L72 89H28Z\" fill=\"#2367C9\"/></svg>","alt":"Six straight sides"},"answer":"Hexagon"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 5L82 50L50 95L18 50Z\" fill=\"#2367C9\"/></svg>","alt":"Four equal sides and two acute angles"},"answer":"Rhombus"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M32 6H68L94 32V68L68 94H32L6 68V32Z\" fill=\"#2367C9\"/></svg>","alt":"Eight straight sides"},"answer":"Octagon"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M5 73A45 45 0 0 1 95 73Z\" fill=\"#2367C9\"/></svg>","alt":"Half a disk"},"answer":"Semicircle"},
+        {"option":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M28 17H72L96 83H4Z\" fill=\"#2367C9\"/></svg>","alt":"Four sides with just one parallel pair"},"answer":"Trapezoid"}
+      ]
+    },
+    {
+      "id": "01MA7JKHYSFNV3DW98J7C9VRV1",
+      "type": "open",
+      "optionType": "number",
+      "question": "Which element has this atomic number?",
+      "items": [
+        {"option":8,"answer":"Oxygen"},
+        {"option":79,"answer":"Gold"},
+        {"option":6,"answer":"Carbon"},
+        {"option":26,"answer":"Iron"},
+        {"option":1,"answer":"Hydrogen"},
+        {"option":11,"answer":"Sodium"},
+        {"option":2,"answer":"Helium"},
+        {"option":47,"answer":"Silver"},
+        {"option":7,"answer":"Nitrogen"},
+        {"option":29,"answer":"Copper"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZA4NNCVK2RMTSBA0KR",
+      "type": "open",
+      "answerType": "svg-image",
+      "question": "Draw or describe the usual media player symbol for each action.",
+      "items": [
+        {"option":"Play","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M26 12L84 50 26 88Z\"/></svg>","alt":"Right triangle"}},
+        {"option":"Pause","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M20 14H42V86H20ZM58 14H80V86H58Z\"/></svg>","alt":"Two vertical bars"}},
+        {"option":"Stop","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M16 16H84V84H16Z\"/></svg>","alt":"Square"}},
+        {"option":"Record","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#cc2939\" d=\"M50 12A38 38 0 1 1 50 88A38 38 0 1 1 50 12\"/></svg>","alt":"Red circle"}},
+        {"option":"Fast forward","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M6 17L50 50 6 83ZM50 17L94 50 50 83Z\"/></svg>","alt":"Two right triangles"}},
+        {"option":"Rewind","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M94 17L50 50 94 83ZM50 17L6 50 50 83Z\"/></svg>","alt":"Two left triangles"}},
+        {"option":"Next track","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M14 15L70 50 14 85ZM72 15H86V85H72Z\"/></svg>","alt":"Right triangle then bar"}},
+        {"option":"Previous track","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M86 15L30 50 86 85ZM14 15H28V85H14Z\"/></svg>","alt":"Bar then left triangle"}},
+        {"option":"Eject disc","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M50 12L90 62H10ZM10 72H90V86H10Z\"/></svg>","alt":"Triangle above a bar"}},
+        {"option":"Mute","answer":{"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#193d69\" d=\"M7 36H24L48 15V85L24 64H7ZM59 35L65 29L77 42L89 29L95 35L83 50L95 65L89 71L77 58L65 71L59 65L71 50Z\"/></svg>","alt":"Speaker with a cross"}}
+      ]
+    },
+    {
+      "id": "01MA9JJWZAJT060SNBC2AC5B96",
+      "type": "open",
+      "origin": "William Shakespeare · Selected plays, modern spelling",
+      "question": "Which Shakespeare play contains each line?",
+      "items": [
+        {"option":"To be, or not to be: that is the question","answer":"Hamlet"},
+        {"option":"O Romeo, Romeo! Wherefore art thou Romeo?","answer":"Romeo and Juliet"},
+        {"option":"Out, damned spot! Out, I say!","answer":"Macbeth"},
+        {"option":"Et tu, Brute?","answer":"Julius Caesar"},
+        {"option":"A horse! A horse! My kingdom for a horse!","answer":"Richard III"},
+        {"option":"All the world’s a stage","answer":"As You Like It"},
+        {"option":"If music be the food of love, play on","answer":"Twelfth Night"},
+        {"option":"We are such stuff as dreams are made on","answer":"The Tempest"},
+        {"option":"The course of true love never did run smooth","answer":"A Midsummer Night’s Dream"},
+        {"option":"Once more unto the breach, dear friends, once more","answer":"Henry V"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZA736P2NKCGNHAN6T2",
+      "type": "open",
+      "question": "Name the scientific theory, law or principle described.",
+      "items": [
+        {"option":"Einstein: gravity as spacetime curvature","answer":"The theory of general relativity"},
+        {"option":"Newton: attraction between two masses","answer":"Law of universal gravitation"},
+        {"option":"Darwin: better adapted traits spread","answer":"Natural selection"},
+        {"option":"Buoyant force equals the weight of displaced fluid","answer":"Archimedes’ principle"},
+        {"option":"Voltage equals current times resistance","answer":"Ohm’s law"},
+        {"option":"Energy cannot be created or destroyed","answer":"Conservation of energy"},
+        {"option":"Newton: equal and opposite reaction","answer":"Newton’s third law"},
+        {"option":"Gas pressure varies inversely with volume at fixed T","answer":"Boyle’s law"},
+        {"option":"Heisenberg: limits on position and momentum","answer":"Uncertainty principle"},
+        {"option":"Earth’s outer shell consists of moving plates","answer":"Plate tectonics"}
+      ]
+    },
+    {
+      "id": "01MA9JJWZATTEM68AEJKWMX6QY",
+      "type": "truth",
+      "question": "Which of these statements about major events in world history are true, and which of them are false?",
+      "items": [
+        {"option":"The Berlin Wall fell before the first walk on the Moon.","answer":false},
+        {"option":"The Titanic sank on its maiden voyage.","answer":true},
+        {"option":"The French Revolution began in 1789.","answer":true},
+        {"option":"The Aztecs built Machu Picchu.","answer":false},
+        {"option":"The ancient Olympic Games began in Rome.","answer":false},
+        {"option":"The Magna Carta was sealed in 1215.","answer":true},
+        {"option":"The United Nations was founded in 1945.","answer":true},
+        {"option":"Napoleon won the Battle of Waterloo.","answer":false},
+        {"option":"Cleopatra lived before the Great Pyramid was built.","answer":false},
+        {"option":"The first powered flights by the Wrights were in 1903.","answer":true}
+      ]
+    }
+  ]
+}

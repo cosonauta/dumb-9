@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dumb-9 · Ten answers. We miscounted.</title>
+  <meta name="theme-color" content="#ffda32">
+  <link rel="icon" href="./cap.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body class="landing">
+  <header>
+    <strong class="logo">Dumb-9</strong>
+    <nav>
+      <button id="home">Home</button>
+      <button id="library">Catalogs</button>
+      <button id="help">How to play</button>
+    </nav>
+  </header>
+  <p id="notice" role="status"></p>
+  <div id="tools">
+    <button id="view"></button>
+    <button id="fullscreen">Full screen</button>
+    <button id="pause">Pause</button>
+  </div>
+  <main>
+    <section class="panel" id="landing" inert>
+      <div class="identity">
+        <h1 class="logo">Dumb-9</h1>
+        <p>Ten answers. We miscounted.</p>
+        <div class="emblem" aria-hidden="true">
+          <img src="./cap.svg" width="170" height="148" alt="">
+          <svg viewBox="0 0 320 260" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+            <path d="M50 50 26 37M67 31 54 5M35 72 11 72M276 187 302 195M264 207 282 229"/>
+          </svg>
+        </div>
+      </div>
+      <div class="menu">
+        <button id="resume" class="primary" hidden>Resume game</button>
+        <button id="new" class="primary">New game</button>
+        <button id="catalogs">Catalogs</button>
+        <button>How to play</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="paused">
+    <h2>Game paused</h2>
+    <form method="dialog" class="panel">
+      <button class="primary">Resume game</button>
+      <button type="button" id="rules-link">How to play</button>
+      <button type="button" id="restart">New game</button>
+      <button type="button" id="exit">Exit to home</button>
+      <button type="button" id="reset">Reset game</button>
+    </form>
+  </dialog>
+  <dialog id="rules">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2>How to play</h2>
+    <p>Share one screen. Seat 2–4 players or teams clockwise, youngest first. Read the center question aloud.</p>
+    <ol>
+      <li><b>Answer once or pass.</b> Say your answer, then tap a cap and mark your guess. With <b>Choose on screen</b>, tap a cap first on choice and true/false cards, then choose an answer for automatic scoring.</li>
+      <li><b>True/false:</b> Yes and no can both be correct. In <b>True only</b>, each tap means yes and scores immediately. Pass when you think no true options remain.</li>
+      <li><b>Correct</b> earns one point at risk. <b>Incorrect</b> loses all your points for this card and puts you out until the next round. Either way, play moves clockwise to the next active player.</li>
+      <li><b>Pass</b> to keep this card’s points and sit out until the next round. The last active player may keep answering or pass.</li>
+    </ol>
+    <p>Score the round after ten reveals or when everyone has passed or missed. The next player clockwise from the previous starter starts the new round.</p>
+    <p>Once anyone reaches 30 points (15 for a short game), the highest total wins. Tied leaders share the win.</p>
+    <a href="./docs.md" target="_blank" rel="noopener">Full rules and JSON catalog guide</a>
+  </dialog>
+</body>
+</html>

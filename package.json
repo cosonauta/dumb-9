@@ -1,0 +1,10 @@
+{
+  "name": "dumb-9",
+  "private": true,
+  "scripts": {
+    "check:schemas": "node scripts/check-schemas.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}
