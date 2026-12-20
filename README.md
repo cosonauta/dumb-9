@@ -16,11 +16,10 @@ works. See [the player and catalog guide](docs/docs.md) for rules and JSON examp
 
 Run from the repository root. No build or package installation is required.
 
-Catalog search loads [Fuse.js 7.5.0](https://www.fusejs.io/) (Apache-2.0)
-from jsDelivr when a catalog picker opens. If the CDN fails or takes over
-two seconds, search uses the local copy. Tests also use that copy.
-Keep the CDN version in `docs/search.mjs` in sync with `dist/fuse.min.mjs`
-and `LICENSE` from the npm package in `docs/vendor/fuse.js/`.
+Catalog search loads the bundled [Fuse.js 7.5.0](https://www.fusejs.io/)
+(Apache-2.0) when a catalog picker opens. Tests use the same copy.
+To upgrade, copy `dist/fuse.min.mjs` and `LICENSE` from the npm package
+into `docs/vendor/fuse.js/`.
 
 ```sh
 python3 -m http.server 4192 --bind 127.0.0.1 --directory docs
