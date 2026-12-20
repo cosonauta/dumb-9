@@ -592,7 +592,7 @@ function repositories(message = '') {
   guide.href = './docs.md#catalog-repositories';
   guide.target = '_blank';
   guide.rel = 'noopener';
-  const form = el('form', 'panel', field('Public GitHub repository or HTTPS manifest URL', url),
+  const form = el('form', 'panel', field('Public GitHub repository or HTTPS JSON / JSONL URL', url),
     el('button', 'primary', 'Add repository'), status, guide);
   async function change(action, success) {
     document.body.inert = true;
@@ -625,10 +625,10 @@ function repositories(message = '') {
     const count = repo.catalogs.length;
     list.append(el('section', 'repository', el('h2', '', repo.name),
       eyebrow(`${count} catalog${count === 1 ? '' : 's'} · ${repo.enabled ? 'Enabled' : 'Disabled'}`),
-      el('small', '', repo.url), actions));
+      el('small', '', new URL(repo.url).origin), actions));
   }
   main.replaceChildren(panel(button('← Catalogs', openLibrary, 'link'), el('h1', '', 'Catalog repositories'),
-    el('p', '', 'Add collections of question catalogs to your library. Questions download only when you open or play a catalog.'), form), list);
+    el('p', '', 'JSONL bundles include questions in the download. Linked questions download when you open or play a catalog.'), form), list);
   window.scrollTo(0, 0);
 }
 

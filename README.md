@@ -26,12 +26,13 @@ python3 -m http.server 4192 --bind 127.0.0.1 --directory docs
 ```
 
 Open <http://127.0.0.1:4192/>. Browser storage is scoped to the origin.
-Only the selected language files are fetched. Local imports override matching
+Separate language files are fetched on demand. Local imports override matching
 ULIDs and survive reloads in IndexedDB. Export them to back up or transfer.
 
 **Catalogs → Catalog repositories** connects multiple public GitHub, S3 or
 other HTTPS collections. See [connecting and publishing repositories](docs/docs.md#catalog-repositories)
-for the manifest format, browser caching and CORS. The generated
+for the manifest format, browser caching and CORS. To share everything at
+one URL, [bundle editions in JSONL](docs/docs.md#single-file-jsonl-repositories). The generated
 [`index.json`](docs/catalogs/index.json) and its catalog folders can also be
 published as a standalone repository. `owners.mjs` is only used by this app.
 

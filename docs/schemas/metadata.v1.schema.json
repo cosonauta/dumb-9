@@ -39,7 +39,12 @@
             "required": ["name", "count"],
             "properties": {
               "name": { "$ref": "#/$defs/name" },
-              "count": { "type": "integer", "minimum": 1, "maximum": 5000 }
+              "count": { "type": "integer", "minimum": 1, "maximum": 5000 },
+              "url": {
+                "description": "HTTPS edition URL or relative path without credentials, query or fragment. In a JSONL manifest, self selects the embedded edition matching this slug and language.",
+                "type": "string",
+                "pattern": "^(?=.*\\S)(?:(?:[Hh][Tt][Tt][Pp][Ss]:)?//[^/@?#\\s]+(?:/[^?#]*)?|(?!//|[a-zA-Z][a-zA-Z0-9+.-]*:)[^?#]+)$"
+              }
             }
           }
         }
