@@ -183,6 +183,26 @@ summary { font-weight: bold }
 details p, dialog p, dialog li, .preview p { margin: 12px 0 }
 dialog { max-width: min(92vw,480px); border: none; padding: 26px; border-radius: 20px; background: var(--paper); color: var(--ink); overflow-wrap: anywhere }
 dialog::backdrop { background: #121b22aa }
+html:has(.question-screen[open]) { overflow: hidden }
+.question-screen {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  padding: clamp(12px, 4vw, 24px); border-radius: 0; background: var(--yellow);
+  text-align: center; overscroll-behavior: contain;
+}
+.question-screen[open] { display: flex; flex-direction: column; gap: 16px }
+.question-screen .answer {
+  width: min(100%, 540px); margin: auto; flex: 1; padding: 16px;
+  grid-template-rows: 1fr; gap: 16px; border: 3px solid var(--ink); border-radius: 24px;
+}
+.question-screen .answer:not(.guess) { grid-template-columns: minmax(0, 1fr) }
+.active-question { grid-column: 1/-1; display: grid; justify-items: center; gap: clamp(16px, 4dvh, 36px) }
+.active-question h2 { font-size: clamp(1.35rem, 6vw, 2rem) }
+.active-question .cap { width: 48px; height: 48px; font-size: 1.2rem }
+.active-question strong, .question-screen .answer > h2 { font-size: clamp(1.65rem, 8vw, 2.6rem); line-height: 1.1 }
+.question-screen .answer h2 { max-width: 100% }
+.question-screen .answer > h2 { color: var(--navy); border-top: 1px solid var(--line); padding: 20px 0 }
+.question-screen .illustrated { flex-direction: column }
+.question-screen .answer .illustration { width: min(40vw, 20dvh); height: min(40vw, 20dvh) }
 dialog .close { float: right; font-size: 1.6rem; padding: 0 10px }
 #paused { width: min(92vw, 360px); text-align: center }
 #paused h2 { margin-bottom: 24px }

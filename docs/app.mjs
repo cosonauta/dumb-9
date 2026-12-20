@@ -12,7 +12,8 @@ let answerMode, truthRule;
 const mix = new Set();
 let firstCard = '';
 let names, game, card, deck = [], last = '';
-let listMode = window.matchMedia('(max-width: 800px)').matches;
+const mobile = window.matchMedia('(max-width: 800px)');
+let listMode = mobile.matches;
 const saveKey = 'dumb-9.game.v1';
 let savedGame, saveFailed = false;
 
@@ -63,6 +64,10 @@ function face(value, expanded = false) {
   image.alt = value.alt;
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value.svg)}`;
   return expanded ? el('span', 'illustrated', image, value.alt) : image;
+}
+
+function optionFace(item) {
+  return typeof item.clue === 'boolean' ? `${item.label}: ${describe(item.clue)}` : face(item.clue);
 }
 
 function marker(item, index, revealed, type) {
@@ -132,7 +137,7 @@ function board(q, preview = false, pending = null) {
     const pick = !preview && game.picks.find(p => p.index === index);
     const revealed = !preview && (Boolean(pick) || game.phase !== 'playing' ||
       (pending === index && scoring(q.metadata.type) === 'spoken'));
-    const option = typeof item.clue === 'boolean' ? `${item.label}: ${describe(item.clue)}` : face(item.clue);
+    const option = optionFace(item);
     const clue = el('span', 'clue', typeof option === 'string' ? el('span', 'fit', option) : option);
     const slot = el(preview ? 'div' : 'button', `slot ${pick ? (pick.correct ? 'hit' : 'miss') : ''}`,
       marker(item, index, revealed && !listMode, q.metadata.type), clue);
@@ -267,7 +272,7 @@ function newGame(fromLibrary = false, opener = '') {
   answerMode = 'spoken';
   truthRule = 'both';
   firstCard = opener;
-  listMode = matchMedia('(max-width: 800px)').matches;
+  listMode = mobile.matches;
   mix.clear();
   if (fromLibrary) mix.add(catalog);
   else language = preferredLanguage();
@@ -504,9 +509,21 @@ function score(index, correct) {
   renderGame();
 }
 
-function answerPanel(index, pending) {
+function answerPanel(index, pending, focused) {
   const item = card.items[index];
-  const answer = el('div', 'answer', el('p', '', `${index + 1}. ${item.label ?? describe(item.clue)}`));
+  const answer = el('div', 'answer');
+  if (focused) {
+    const prompt = el('h2', '', card.prompt);
+    prompt.id = 'active-question';
+    const question = el('div', 'active-question', prompt, marker(item, index, false, card.metadata.type),
+      el('strong', '', optionFace(item)));
+    if (card.metadata.type === 'choice' && scoring(card.metadata.type) === 'spoken')
+      prompt.after(el('div', 'choices', card.choices.join(' · ')));
+    question.lang = card.metadata.language;
+    answer.append(question);
+  } else {
+    answer.append(el('p', '', `${index + 1}. ${item.label ?? describe(item.clue)}`));
+  }
   if (pending && scoring(card.metadata.type) === 'screen') {
     answer.classList.add('guess');
     const choices = card.metadata.type === 'truth' ? [true, false] : card.choices;
@@ -530,9 +547,20 @@ function renderGame(index = null) {
   const high = Math.max(...players.map(p => p.score));
   const leaders = players.filter(p => p.score === high);
   const result = leaders.length === 1 ? `${leaders[0].name} wins!` : `Tie: ${leaders.map(p => p.name).join(' & ')}`;
+  const title = playing ? `${players[turn].name}’s turn` : phase === 'finished' ? result : 'Round complete';
   const info = panel(eyebrow(`${db.name(source(card), language)} / Round ${round} · ${game.target} pts`),
-    el('h1', '', playing ? `${players[turn].name}’s turn` : phase === 'finished' ? result : 'Round complete'));
-  if (index !== null) info.append(answerPanel(index, pending));
+    el('h1', '', title));
+  const focused = pending && listMode && mobile.matches;
+  if (focused) {
+    const dialog = el('dialog', 'question-screen', eyebrow(title),
+      answerPanel(index, pending, focused));
+    dialog.setAttribute('aria-labelledby', 'active-question');
+    dialog.oncancel = event => {
+      event.preventDefault();
+      if (scoring(card.metadata.type) === 'screen') renderGame();
+    };
+    info.append(dialog);
+  } else if (index !== null) info.append(answerPanel(index, pending, focused));
   else info.append(el('p', '', playing ? hint(card.metadata.type) : 'Scores are final for this card. Tap any clue to review its answer.'));
   info.classList.add('match');
   if (playing && source(card) === tutorial && index === null) {
@@ -559,7 +587,9 @@ function renderGame(index = null) {
   else if (phase === 'finished') info.append(button('New game', () => newGame(), 'primary'), button('Home', home, 'link'));
   if (!playing && card.metadata.origin) info.append(el('small', 'origin', `Origin: ${card.metadata.origin}`));
   main.replaceChildren(board(card, false, pending ? index : null), info);
-  if (pending) {
+  if (focused) {
+    info.querySelector('dialog').showModal();
+  } else if (pending) {
     info.querySelector('.answer button').focus({ preventScroll: true });
     info.querySelector('.guess')?.scrollIntoView({ block: 'nearest' });
   }
