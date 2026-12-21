@@ -346,7 +346,7 @@ function setup(step) {
   const body = panel();
   const next = button(['Catalogs →', 'Players →', 'Options →', 'Summary →', 'Start game →'][step],
     step === 4 ? begin : () => setup(step + 1), 'primary');
-  const footer = el('footer', '', button(step ? '← Back' : 'Cancel', step ? () => setup(step - 1) : home), next);
+  const footer = el('footer', '', button(step ? '← Back' : 'Cancel', step ? () => setup(step - 1) : home, 'secondary'), next);
   if (!step) {
     pickLanguage(body);
   } else if (step === 1) {
@@ -508,7 +508,7 @@ function editPlayers(body) {
     names.push('');
     setup(2);
     $('.wizard .player:last-of-type input').focus();
-  }, 'add'));
+  }, 'secondary'));
 }
 
 function draw() {
