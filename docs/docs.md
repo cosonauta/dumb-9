@@ -39,6 +39,10 @@ the others. Mixing does not merge saved files.
    their remaining points to their total. Choose **Next round**. Everyone
    rejoins and the starting seat rotates one place clockwise.
 
+**Skip card** replaces the card and restarts the same round with the same
+starting player. Everyone rejoins. Scores from earlier rounds are safe, but
+all points from the skipped card are discarded, including points kept by passing.
+
 ### Game options
 
 - **Say it aloud** (default): give your answer before tapping and mark it manually.
@@ -48,6 +52,8 @@ the others. Mixing does not merge saved files.
 - **Yes or no** (default): either answer can be correct on true/false cards.
   **True only** overrides the answering method for these cards. Every tap
   means yes and scores immediately. Pass if you think only false options remain.
+- **Reveal remaining answers** (off by default): show all ten answers when
+  the round ends. Otherwise, only answers played during the round can be reviewed.
 
 New games start in **Auto**. The board uses a two-column grid and switches
 to a scrolling list on screens up to 800 pixels wide if a clue needs more

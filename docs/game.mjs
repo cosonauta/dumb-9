@@ -37,8 +37,17 @@ export function play(state, index, correct) {
   return advance(state, change, picks);
 }
 
+function freshCard(state, round) {
+  const players = state.players.map(p => ({ ...p, held: 0, status: 'active' }));
+  return { ...state, players, turn: (round - 1) % players.length, round, phase: 'playing', picks: [] };
+}
+
+export function skipCard(state) {
+  if (state.phase !== 'playing') throw new Error('Round is over');
+  return freshCard(state, state.round);
+}
+
 export function nextRound(state) {
   if (state.phase !== 'summary') throw new Error('Cannot start another round');
-  const players = state.players.map(p => ({ ...p, held: 0, status: 'active' }));
-  return { ...state, players, turn: state.round % players.length, round: state.round + 1, phase: 'playing', picks: [] };
+  return freshCard(state, state.round + 1);
 }
