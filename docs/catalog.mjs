@@ -1,5 +1,6 @@
 import manifest from './catalogs/index.json' with { type: 'json' };
 import { drawing, text } from './values.mjs';
+import { raster, decodeImages } from './raster.mjs';
 import { discover, fetchEdition, sourceURL } from './sources.mjs';
 import { checkVersion, versions } from './formats.mjs';
 
@@ -33,6 +34,7 @@ function validValue(value, kind, max) {
     case 'boolean': return typeof value === 'boolean';
     case 'number': return Number.isFinite(value);
     case 'svg-image': return drawing(value);
+    case 'image': return raster(value);
     default: return false;
   }
 }
@@ -57,7 +59,7 @@ function wheelQuestion(question, meta, fail) {
     if (meta.answerType !== 'number') fail('number questions require answerType "number".');
   }
   meta.questionType = meta.optionType === undefined ? 'text' : meta.optionType;
-  if (!['text', 'string', 'number', 'svg-image'].includes(meta.questionType)) fail('expected a text, number or svg-image optionType.');
+  if (!['text', 'string', 'number', 'svg-image', 'image'].includes(meta.questionType)) fail('expected a text, number, svg-image or image optionType.');
   delete meta.optionType;
   const normalized = items.map((item, j) => {
     if (!isObject(item) || !('option' in item) || 'clue' in item || 'label' in item)
@@ -177,16 +179,21 @@ export function validate(input) {
     if (!text(card.prompt, 300)) fail('expected a prompt of 1–300 characters.');
     if (!Array.isArray(card.items) || card.items.length !== 10) fail('expected exactly 10 items.');
     const clues = new Set();
+    let mediaBytes = 0;
     for (const [j, item] of card.items.entries()) {
       if (!validValue(item?.clue, meta.questionType, 100)) fail(`item ${j + 1}: invalid ${meta.questionType} option.`);
       if (item.label !== undefined && !text(item.label, 11)) fail(`item ${j + 1} needs a label of 1–11 characters.`);
       const key = meta.questionType === 'svg-image' ? item.clue.svg.trim()
+        : meta.questionType === 'image' ? item.clue.data
         : meta.questionType === 'boolean' ? item.label?.trim().toLowerCase()
         : String(item.clue).trim().toLowerCase();
       if (!key) fail('boolean clues require distinct labels.');
       if (clues.has(key)) fail(`duplicate option at item ${j + 1}.`);
       clues.add(key);
       if (!validValue(item.answer, meta.answerType, 200)) fail(`item ${j + 1}: invalid ${meta.answerType} answer.`);
+      if (meta.questionType === 'image') mediaBytes += item.clue.data.length;
+      if (meta.answerType === 'image') mediaBytes += item.answer.data.length;
+      if (mediaBytes > 1024 * 1024) fail('embedded images exceed 1 MiB per card.');
       if (type === 'choice' && !card.choices.includes(item.answer)) fail(`item ${j + 1}: answer must match one of the choices exactly.`);
     }
     if (type === 'order') {
@@ -195,7 +202,7 @@ export function validate(input) {
         if (!ranks.has(String(rank))) fail('use each rank from 1 to 10 once.');
       }
     }
-    if (new TextEncoder().encode(JSON.stringify(card)).length > 24000) fail('card exceeds 24,000 bytes.');
+    if (new TextEncoder().encode(JSON.stringify(card)).length - mediaBytes > 24000) fail('card exceeds 24,000 bytes excluding raster data.');
   });
   return cards;
 }
@@ -329,7 +336,7 @@ export class Library {
     if (embedded) {
       for (const entry of source.catalogs) {
         for (const [tag, info] of Object.entries(entry.languages)) {
-          if (info.url === 'self') validateEdition(entry, tag, embedded.get(`${entry.slug}/${tag}`));
+          if (info.url === 'self') await decodeImages(validateEdition(entry, tag, embedded.get(`${entry.slug}/${tag}`)));
         }
       }
       delete source.embedded;
@@ -396,7 +403,10 @@ export class Library {
       const cached = await this.storage.edition(key);
       const data = cached ?? await fetchEdition(entry, language, get);
       const cards = validateEdition(entry, language, data);
-      if (!cached) await this.storage.cache(key, data);
+      if (!cached) {
+        await decodeImages(cards);
+        await this.storage.cache(key, data);
+      }
       for (const card of cards) {
         card.remoteKey = `${entry.prefix}/${language}/${card.metadata.id}`;
         this.records.set(card.remoteKey, { catalog, card, originalLanguage: language });
@@ -407,6 +417,7 @@ export class Library {
     const res = await get(new URL(`./catalogs/${key}.json`, import.meta.url));
     if (!res.ok) throw Error(`Cannot download ${this.name(catalog, language)} (${res.status}).`);
     const cards = validate(await res.json());
+    await decodeImages(cards);
     if (cards.some(card => card.metadata.language !== language)) throw Error(`Unexpected language in ${key}.json.`);
     for (const card of cards) {
       const id = card.metadata.id;
@@ -419,6 +430,7 @@ export class Library {
   async preview(catalog, input, copies) {
     if (this.entries.get(catalog)?.source) throw Error('External catalogs are read-only.');
     const cards = validate(input);
+    await decodeImages(cards);
     // Only imports retaining their IDs can conflict with an unopened deck.
     const owners = copies ? null : (await import('./catalogs/owners.mjs')).default;
     return cards.map(original => {

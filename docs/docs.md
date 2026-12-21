@@ -24,7 +24,10 @@ catalog. Switching languages keeps compatible decks in your mix and drops
 the others. Mixing does not merge saved files.
 
 1. Read the center question. All ten options are visible at once.
-2. Choose an unused option. Say your guess aloud, then tap the numbered cap
+2. For a photo, tap the image or cap to enlarge it. **Back** or Escape returns
+   to the board without using a turn. Say your guess and choose **Reveal**,
+   or use **Choose answer** or **Answer yes** according to your game options.
+   For other options, say your guess aloud, then tap the numbered cap
    or the option to reveal the answer. ✓ means yes and ✕ means no. The outline
    shows whether the player's guess was correct.
 3. **Correct** earns one point at risk. **Incorrect** loses all your points
@@ -69,10 +72,10 @@ clears the game and scores after confirmation, without deleting catalogs.
 
 ## Generic / General
 
-The built-in tutorial has 15 cards each in [English](catalogs/generic/en.json)
+The built-in tutorial has 16 cards each in [English](catalogs/generic/en.json)
 and [Spanish](catalogs/generic/es.json). It covers all seven categories, with
 short and long text, numbers, colored swatches, SVG illustrations and symbols,
-and choices with two, three or five answers. Use **Catalogs → First card**
+[animal photos](#animal-photo-credits) in WebP format and choices with two, three or five answers. Use **Catalogs → First card**
 to preview a particular example and start with it. For the longest text on
 small screens, use **List view**.
 
@@ -132,8 +135,8 @@ Give the repository a distinct name. A minimal `index.json` for those files is:
     {
       "slug": "generic",
       "languages": {
-        "en": { "name": "Generic", "count": 15 },
-        "es": { "name": "General", "count": 15 }
+        "en": { "name": "Generic", "count": 16 },
+        "es": { "name": "General", "count": 16 }
       },
       "tags": { "en": ["Science"], "es": ["Ciencia"] }
     }
@@ -274,7 +277,8 @@ Give each card a type, a fresh ULID generated in code, one shared question
 and ten distinct options with answers. Keep questions, options and answers
 within 120, 80 and 40 characters respectively. Use no secondary clues.
 Check the facts and flag anything uncertain for review. Validate the JSON,
-IDs, counts and lengths before returning the files.
+IDs, counts and lengths before returning the files. If using images, follow
+"Preparing compact image cards" and report the final bytes per edition.
 ```
 
 Review the answers and upload the files to your public repository with
@@ -291,8 +295,8 @@ the search keeps your selections. The wizard downloads the selected question
 files at **Start game**. In the library, opening a catalog loads its edition
 for preview and management.
 
-Counts are shown per language. **EN 15 · ES 15** means 15 playable questions
-in English and 15 in Spanish.
+Counts are shown per language. **EN 16 · ES 16** means 16 playable questions
+in English and 16 in Spanish.
 
 The app starts with a supported browser language when available. It downloads
 only the selected editions. Bundled files are reused until reload; external
@@ -470,6 +474,7 @@ readability and review the facts separately.
 | `number` | `42` | A finite JSON number, including zero. |
 | `boolean` | `false` | Answers on `truth` cards only. Shown as ✓ or ✕. |
 | `svg-image` | Object with `svg` and `alt` | A self-contained image with an accessible description. |
+| `image` | Object with `mime`, `data` and `alt` | An embedded WebP, PNG or JPEG. |
 
 For example, one item with `optionType: "text"` and `answerType: "svg-image"`:
 
@@ -490,6 +495,81 @@ links, entities or external files. Maximum 12,000 characters per SVG. For image
 clues, describe what is visible without giving away the answer. See
 [Generic](catalogs/generic/en.json) for examples in both directions. Use **First
 card** to try a specific card rather than shuffling.
+
+### Embedded photos and raster illustrations
+
+Set `optionType` or `answerType` to `image` for all ten values on that side
+of a card. For example, one item in an open question asking players to name
+each color (`optionType: "image"`, `answerType: "text"`):
+
+```json
+{
+  "option": {
+    "mime": "image/webp",
+    "data": "UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAgAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=",
+    "alt": "Solid color swatch"
+  },
+  "answer": "Red"
+}
+```
+
+Use `image/webp` (recommended), `image/png` or `image/jpeg`. Encode the
+file as standard padded Base64 with no whitespace, URL or `data:` prefix.
+Use a descriptive `alt` of 1–100 characters without giving away the answer.
+Changing only the description does not make two options distinct.
+For circular crops, use transparent WebP or PNG. Each file must be at most
+128 KiB before encoding and no more than
+1024 pixels on either side. Use still images. The browser checks that the
+files decode when you import them or add a new edition.
+
+All images travel with the JSON, including exports and JSONL editions.
+Base64 adds about a third to the file size. The combined encoded image data
+for one card (both sides) may use up to 1 MiB, within the 5 MiB edition limit.
+
+#### Preparing compact image cards
+
+The app downloads a whole language edition when players open it. **Budget
+for the deck, not just one picture.** Aim for **5–8 KiB per photo before
+Base64** (about 67–107 KiB for ten embedded photos). These are targets,
+not validation limits. For a large deck, subtract the text and JSON size
+from 5 MiB, leave room for edits, then multiply the remainder by ¾ and
+divide by the number of images, counting options and answers. For example,
+40 ten-photo cards sharing 4 MiB of Base64 have about 7.7 KiB per photo.
+
+1. **Choose a clear subject.** Use `svg-image` for simple flags, icons and
+   diagrams. For photos, prefer one recognizable subject, a quiet background
+   and good contrast. Avoid captions or watermarks that give away the answer.
+   Check reuse terms on the source page and record credits and edits, as in
+   the [tutorial](#animal-photo-credits).
+2. **Crop before resizing.** Keep originals or lossless masters outside the
+   published edition. For printed cards, take one straight-on close-up per
+   card, correct perspective and remove surrounding text. Number crops
+   `01`–`10` clockwise from the top, independent of answers or ranks.
+   Preserve transparent edges. Lift shadows only where needed to see the clue.
+3. **Encode a playable copy.** Start at **192 px on the long side** without
+   upscaling. Use lossy WebP with lossless alpha, stripping metadata. Try
+   quality **75–80** for photos or **87** for small, detailed printed crops.
+   Regenerate from the master each time. If over budget, try a tighter crop,
+   a simpler source or 160 px. Increase quality or resolution selectively
+   when important detail is lost. For example, with ImageMagick:
+
+   ```sh
+   magick master.png -auto-orient -resize '192x192>' -strip \
+     -define webp:alpha-quality=100 -quality 75 playable.webp
+   ```
+
+4. **Inspect and measure.** Compare all ten thumbnails with their answers,
+   then check the wheel, mobile list and enlarged view. Embed only playable
+   copies. Measure the final UTF-8 JSON, including Base64 and formatting
+   (`wc -c en.json es.json`), and run the catalog validator. Each language
+   and each repeated image costs bytes again. If a deck still exceeds the
+   budget, split it into smaller catalogs rather than making clues unreadable.
+
+For comparison, the tutorial's ten animal photos went from 315 KiB of
+Base64 at 320 px and quality 84 to 93 KiB at 192 px and quality 75.
+In a separate set of 70 printed crops, quality 87 WebP used about 355 KB
+before Base64 versus 1.80 MB for lossless masters. Content and encoders
+affect the result; compare actual sizes and visible details.
 
 ### Question categories
 
@@ -529,7 +609,8 @@ and pick **Choice** under **First card**. See the animal, breed and continent ca
 ## Import limits and troubleshooting
 
 - **File rejected:** use valid UTF-8 JSON with no comments or trailing commas.
-  The maximum is 5 MiB per file and 24,000 bytes per compact card. Validation
+  The maximum is 5 MiB per file and 24,000 bytes per compact card excluding
+  [embedded raster data](#embedded-photos-and-raster-illustrations). Validation
   checks every card before writing. Question and item numbers start at 1.
 - **ID conflict:** duplicate IDs in a file are rejected. If an ID belongs to
   another catalog, import as copies or use the original catalog for an update.
@@ -540,3 +621,20 @@ and pick **Choice** under **First card**. See the animal, breed and continent ca
 - **Missing cards:** check the selected language, browser profile and site
   address (including port). Clearing site data removes local catalogs. If
   browser storage is unavailable, export before reloading the page.
+
+## Animal photo credits
+
+The tutorial uses these Wikimedia Commons photos in clockwise order. Each
+was cropped, resized and converted to WebP. The source pages list them as
+public domain or [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+1. [Red panda](<https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg>) — Mathias Appel (CC0).
+1. [Dolphin](<https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01.jpg>) — NASA (Public domain).
+1. [Deer](<https://commons.wikimedia.org/wiki/File:Jasper.Wapiti-Hirsch.P1033401.jpg>) — Membeth (CC0).
+1. [Goose](<https://commons.wikimedia.org/wiki/File:Canada_goose_on_Seedskadee_NWR_(27826185489).jpg>) — USFWS Mountain-Prairie (Public domain).
+1. [Bear](<https://commons.wikimedia.org/wiki/File:GrizzlyBearJeanBeaufort.jpg>) — Jean Beaufort (CC0).
+1. [Orca](<https://commons.wikimedia.org/wiki/File:Killerwhales_jumping.jpg>) — Robert Pittman (Public domain).
+1. [Arctic fox](<https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_3).jpg>) — Jonatan Pie (unsplash.com/@r3dmax) (CC0).
+1. [Bison](<https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg>) — Jack Dykinga (Public domain).
+1. [Otter](<https://commons.wikimedia.org/wiki/File:Northern_River_Otter_on_Seedskadee_NWR_(22802102984).jpg>) — USFWS Mountain-Prairie (Public domain).
+1. [Puma](<https://commons.wikimedia.org/wiki/File:Mountain_Lion_in_Glacier_National_Park.jpg>) — National Park Service (Public domain).

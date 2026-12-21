@@ -1,5 +1,6 @@
 import { cardKey, Library, pack, tutorial, types, validate } from './catalog.mjs';
 import { openStorage } from './storage.mjs';
+import { rasterURL } from './raster.mjs';
 import { start, play, pass, nextRound } from './game.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -62,7 +63,11 @@ function face(value, expanded = false) {
   if (typeof value !== 'object') return describe(value);
   const image = el('img', 'illustration');
   image.alt = value.alt;
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value.svg)}`;
+  if (value.svg) image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value.svg)}`;
+  else {
+    image.classList.add('raster');
+    image.src = rasterURL(value);
+  }
   return expanded ? el('span', 'illustrated', image, value.alt) : image;
 }
 
@@ -139,7 +144,8 @@ function board(q, preview = false, pending = null) {
       (pending === index && scoring(q.metadata.type) === 'spoken'));
     const option = optionFace(item);
     const clue = el('span', 'clue', typeof option === 'string' ? el('span', 'fit', option) : option);
-    const slot = el(preview ? 'div' : 'button', `slot ${pick ? (pick.correct ? 'hit' : 'miss') : ''}`,
+    const photo = q.metadata.questionType === 'image';
+    const slot = el(preview && !photo ? 'div' : 'button', `slot ${pick ? (pick.correct ? 'hit' : 'miss') : ''}`,
       marker(item, index, revealed && !listMode, q.metadata.type), clue);
     if (listMode && revealed) {
       slot.append(marker(item, index, true, q.metadata.type));
@@ -148,13 +154,15 @@ function board(q, preview = false, pending = null) {
       slot.style.setProperty('--x', Math.sin(angle));
       slot.style.setProperty('--y', -Math.cos(angle));
     }
+    if (preview && photo) slot.onclick = () => inspect(q, index);
     if (!preview) {
       slot.setAttribute('aria-label', `${index + 1}. ${typeof option === 'string' ? option : describe(item.clue)}${revealed ? `: ${describe(item.answer)}` : ''}`);
       if (pending === index) slot.classList.add('pending');
-      slot.onclick = () => {
+      const choose = () => {
         if (!revealed && scoring(q.metadata.type) === 'true') score(index, item.answer);
         else renderGame(index);
       };
+      slot.onclick = photo && !revealed ? () => inspect(q, index, choose) : choose;
     }
     surface.append(slot);
   });
@@ -509,6 +517,30 @@ function score(index, correct) {
   renderGame();
 }
 
+// Inspection is transient: only an explicit commitment enters the saved turn.
+function inspect(q, index, choose) {
+  const prompt = el('h2', '', q.prompt);
+  prompt.id = 'inspect-question';
+  const question = el('div', 'active-question', prompt, optionFace(q.items[index]));
+  question.lang = q.metadata.language;
+  if (q.choices) question.append(el('div', 'choices', q.choices.join(' · ')));
+  const actions = row(button('Back', () => dialog.close(), 'secondary'));
+  const dialog = el('dialog', 'question-screen inspect', eyebrow(`${index + 1} / 10`),
+    el('div', 'answer', question, actions));
+  dialog.setAttribute('aria-labelledby', prompt.id);
+  if (choose) {
+    const mode = scoring(q.metadata.type);
+    const label = mode === 'true' ? 'Answer yes' : mode === 'screen' ? 'Choose answer' : 'Reveal';
+    actions.append(button(label, () => {
+      dialog.close();
+      choose();
+    }, 'primary'));
+  }
+  dialog.onclose = () => dialog.remove();
+  main.append(dialog);
+  dialog.showModal();
+}
+
 function answerPanel(index, pending, focused) {
   const item = card.items[index];
   const answer = el('div', 'answer');
@@ -536,6 +568,7 @@ function answerPanel(index, pending, focused) {
   answer.append(el('h2', '', face(item.answer, true)));
   if (pending) answer.append(row(button('Incorrect', () => score(index, false), 'secondary'),
     button('Correct', () => score(index, true), 'primary')));
+  else if (focused) answer.append(button('Back', () => renderGame(), 'secondary'));
   return answer;
 }
 
@@ -550,18 +583,21 @@ function renderGame(index = null) {
   const title = playing ? `${players[turn].name}’s turn` : phase === 'finished' ? result : 'Round complete';
   const info = panel(eyebrow(`${db.name(source(card), language)} / Round ${round} · ${game.target} pts`),
     el('h1', '', title));
-  const focused = pending && mobile.matches;
+  const photo = card.metadata.questionType === 'image' || card.metadata.answerType === 'image';
+  const focused = (pending && mobile.matches) || (index !== null && photo);
   if (focused) {
     const dialog = el('dialog', 'question-screen', eyebrow(title),
       answerPanel(index, pending, focused));
     dialog.setAttribute('aria-labelledby', 'active-question');
     dialog.oncancel = event => {
       event.preventDefault();
-      if (scoring(card.metadata.type) === 'screen') renderGame();
+      if (!pending || scoring(card.metadata.type) === 'screen') renderGame();
     };
     info.append(dialog);
   } else if (index !== null) info.append(answerPanel(index, pending, focused));
-  else info.append(el('p', '', playing ? hint(card.metadata.type) : 'Scores are final for this card. Tap any clue to review its answer.'));
+  else info.append(el('p', '', !playing ? 'Scores are final for this card. Tap any clue to review its answer.'
+    : card.metadata.questionType === 'image' ? 'Tap an image to enlarge it. You can go back before answering.'
+    : hint(card.metadata.type)));
   info.classList.add('match');
   if (playing && source(card) === tutorial && index === null) {
     info.append(el('small', 'tip', 'One pick per turn. Pass to protect your points and sit out the rest of this card.'));
