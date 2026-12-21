@@ -323,6 +323,27 @@ export class Library {
     await this.replaceSource(url, await discover(url, get));
   }
 
+  async addSharedSources(inputs, get = fetch) {
+    const seen = new Set(this.sources.keys());
+    let added = 0, skipped = 0;
+    const errors = [];
+    for (const input of inputs) {
+      try {
+        const url = sourceURL(input);
+        if (seen.has(url)) {
+          skipped++;
+          continue;
+        }
+        seen.add(url);
+        await this.addSource(input, get);
+        added++;
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
+    return { added, skipped, errors };
+  }
+
   async refreshSource(url, get = fetch) {
     const source = await discover(url, get);
     source.enabled = this.sources.get(url).enabled;

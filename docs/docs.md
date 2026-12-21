@@ -112,6 +112,20 @@ after a publisher deletes the current question may prevent resuming.
 Remote catalogs are read-only. To adapt one, export its edition, edit the
 JSON and publish it in your own repository.
 
+### Share a link to Dumb-9 with repositories
+
+Add a `catalog` parameter for each URL you would paste into **Add repository**:
+
+```text
+https://dumb9.xabi.dev/?catalog=https://github.com/owner/repository&catalog=https://example.org/quiz.jsonl
+```
+
+URL-encode each value if it contains special characters such as `&` or `+`.
+Opening the link automatically adds the repositories in this browser. Existing
+repositories are skipped, even if disabled. If one fails, the others are still
+processed. Dumb-9 clears the `catalog` parameters from the address bar so a
+reload won't repeat the request. Share the original link.
+
 ### Publish a catalog repository
 
 No application code or build step is required. For a working example, copy
