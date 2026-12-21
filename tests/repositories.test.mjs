@@ -56,6 +56,32 @@ const bundleURL = 'https://example.org/trivia/party.jsonl';
 const bundled = { ...edition, slug: 'party' };
 const jsonl = (...lines) => async () => new Response(lines.map(line => JSON.stringify(line)).join('\r\n') + '\r\n');
 
+test('shared repositories skip registered and repeated URLs and persist successes across failures', async () => {
+  const store = storage(), db = new Library();
+  await db.open(store);
+  await db.addSource(url, json(linked('en.json')));
+  await db.replaceSource(url, { ...db.sources.get(url), enabled: false }, false);
+  const github = 'https://github.com/owner/quiz';
+  const broken = 'https://example.org/broken.json';
+  const requests = [];
+  const result = await db.addSharedSources([
+    'https://example.org/trivia/', github, github + '.git', broken, 'invalid', bundleURL,
+  ], async path => {
+    requests.push(path);
+    if (path === broken) return new Response(null, { status: 404 });
+    if (path === bundleURL) return jsonl(linked('self'), bundled)();
+    return Response.json(linked('en.json'));
+  });
+  assert.deepEqual(requests, [sourceURL(github), broken, bundleURL]);
+  assert.equal(result.added, 2);
+  assert.equal(result.skipped, 2);
+  assert.equal(result.errors.length, 2);
+  const reopened = new Library();
+  await reopened.open(store);
+  assert.equal(reopened.sources.get(url).enabled, false);
+  assert.deepEqual([...reopened.sources.keys()], [url, sourceURL(github), bundleURL]);
+});
+
 test('one JSONL download caches editions by slug and language, leaving linked files lazy', async () => {
   const store = storage(), db = new Library();
   await db.open(store);

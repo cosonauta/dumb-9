@@ -858,4 +858,19 @@ $('#resume').onclick = resumeGame;
 $('#new').onclick = () => newGame();
 $('#catalogs').onclick = openLibrary;
 $('#landing button:last-child').onclick = showRules;
+const page = new URL(location.href);
+const shared = page.searchParams.getAll('catalog');
+if (shared.length) {
+  page.searchParams.delete('catalog');
+  history.replaceState(history.state, '', page);
+  const notice = $('#notice');
+  const previous = notice.textContent;
+  notice.append(' Adding shared repositories… ', button('Skip remaining', () => location.reload(), 'secondary'));
+  const { added, skipped, errors } = await db.addSharedSources(shared);
+  notice.textContent = [
+    previous, `Shared repositories: ${added} added.`,
+    skipped && `${skipped} skipped (duplicates).`,
+    errors.length && `${errors.length} failed. ${errors[0]}`,
+  ].filter(Boolean).join(' ');
+}
 landing.inert = false;

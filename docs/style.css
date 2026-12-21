@@ -31,6 +31,7 @@ header { justify-content: space-between; padding: 20px 0; border-bottom: 1px sol
 }
 .secondary:hover, #landing button:hover { background: white }
 #notice { color: #923005 }
+.landing #notice { text-align: center; overflow-wrap: anywhere; color: var(--ink) }
 #notice:empty, .result:empty { display: none }
 main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(355px, 1fr); align-items: center; gap: clamp(24px, 6vw, 90px); padding: 48px 2% }
 .panel { display: grid; gap: 13px; min-width: 0; overflow-wrap: anywhere }
