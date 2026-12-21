@@ -133,7 +133,7 @@ for (const tag of ['en', 'es']) test(`Generic ${tag} covers all mechanics, visua
   assert.ok(longest(items.map(i => i.option)) >= 55);
   assert.ok(longest(items.map(i => i.answer)) >= 32);
   assert.deepEqual(new Set(deck.map(q => q.metadata.type)), new Set(types.keys()));
-  assert.deepEqual(new Set(deck.map(q => q.metadata.questionType)), new Set(['text', 'number', 'svg-image']));
+  assert.deepEqual(new Set(deck.map(q => q.metadata.questionType)), new Set(['text', 'number', 'svg-image', 'image']));
   assert.deepEqual(new Set(deck.map(q => q.metadata.answerType)), new Set(['text', 'number', 'boolean', 'svg-image']));
   assert.ok(deck.some(q => q.metadata.origin));
   assert.ok(deck.some(q => q.metadata.type === 'color' && q.metadata.answerType === 'svg-image'));
@@ -243,7 +243,7 @@ test('only the selected deck is downloaded, once, and failed downloads are retry
   await db.load('generic', 'en', get);
   await db.load('generic', 'fr', get);
   assert.deepEqual(requests, ['generic/en.json']);
-  assert.equal(db.cards('generic').length, 15);
+  assert.equal(db.cards('generic').length, file().questions.length);
   await assert.rejects(db.preview('local', file('generic', 'es')), /belongs to Generic/);
   await db.load('generic', 'es', get);
   assert.deepEqual(requests, ['generic/en.json', 'generic/es.json']);
@@ -256,7 +256,7 @@ test('mixing pools cards without duplicating them or changing individual decks',
   await db.open({ read: async () => [{ id, name: 'Large local deck' }], async write() {} });
   await db.save(await db.preview(id, fixture(file().questions[0], 500)));
   await db.load('generic', 'en', async () => Response.json(file()));
-  assert.equal(db.cards('generic', id, id).length, 515);
+  assert.equal(db.cards('generic', id, id).length, 500 + file().questions.length);
   assert.equal(db.cards(id).length, 500);
   assert.deepEqual(db.counts().get(id), { en: 500 });
   assert.ok(!db.available('es').some(([slug]) => slug === id));
@@ -273,7 +273,7 @@ test('saved edits from the former tutorial and archived catalogs remain playable
   ] });
   await db.load('generic', 'en', async () => Response.json(file()));
   assert.equal(db.cards('generic')[0].prompt, 'Edited locally');
-  assert.equal(db.cards('generic').length, 15);
+  assert.equal(db.cards('generic').length, file().questions.length);
   assert.deepEqual(db.counts().get('history'), { en: 1 });
   assert.deepEqual(db.cards('history'), [old]);
 });
@@ -298,7 +298,7 @@ test('local edits survive reload and override downloaded cards without mutating 
   assert.ok(!reloaded.available('es').some(([slug]) => slug === id));
   for (const tag of ['en', 'es']) await reloaded.load('generic', tag, async () => Response.json(file('generic', tag)));
   assert.deepEqual(reloaded.cards('generic').map(x => x.prompt), ['Revised', ...read().slice(1).map(x => x.prompt)]);
-  assert.deepEqual(reloaded.counts().get('generic'), { en: 15, es: 15 });
+  assert.deepEqual(reloaded.counts().get('generic'), { en: 16, es: 16 });
   assert.equal(reloaded.catalogs.get(id), 'My cards');
   assert.notEqual(reloaded.cards(id)[0].metadata.id, q.metadata.id);
 });
@@ -308,5 +308,5 @@ test('a failed local transaction leaves no partial import', async () => {
   db.storage = { async write() { throw Error('quota exceeded'); } };
   await assert.rejects(db.save(await db.preview('generic', read(), true)), /quota exceeded/);
   assert.equal(db.cards('generic').length, 0);
-  assert.deepEqual(db.counts().get('generic'), { en: 15, es: 15 });
+  assert.deepEqual(db.counts().get('generic'), { en: 16, es: 16 });
 });
