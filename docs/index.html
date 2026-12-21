@@ -21,9 +21,15 @@
   </header>
   <p id="notice" role="status"></p>
   <div id="tools">
-    <button id="view"></button>
-    <button id="fullscreen">Full screen</button>
-    <button id="pause">Pause</button>
+    <strong class="logo">Dumb-9</strong>
+    <select id="view" aria-label="Board layout">
+      <option value="auto">Auto</option>
+      <option value="grid">Grid</option>
+      <option value="rows">List</option>
+      <option value="wheel">Wheel</option>
+    </select>
+    <button id="fullscreen"></button>
+    <button id="pause" aria-label="Pause" title="Pause">Ⅱ</button>
   </div>
   <main>
     <section class="panel" id="landing" inert>
@@ -45,8 +51,8 @@
       </div>
     </section>
   </main>
-  <dialog id="paused">
-    <h2>Game paused</h2>
+  <dialog id="paused" aria-labelledby="paused-title">
+    <h2 id="paused-title" tabindex="-1" autofocus>Game paused</h2>
     <form method="dialog" class="panel">
       <button class="primary">Resume game</button>
       <button type="button" id="rules-link">How to play</button>

@@ -49,10 +49,12 @@ the others. Mixing does not merge saved files.
   **True only** overrides the answering method for these cards. Every tap
   means yes and scores immediately. Pass if you think only false options remain.
 
-On screens up to 800 pixels wide, the game opens in **List view**. Larger
-screens start in **Wheel view**. Use the controls above the board to switch,
-pause, or enter **Full screen**. Full screen hides the title and navigation,
-even in browsers that can't hide their own toolbars.
+New games start in **Auto**. The board uses a two-column grid and switches
+to a scrolling list on screens up to 800 pixels wide if a clue needs more
+than three lines. Choose **Grid**, **List**, or **Wheel** above the board
+to keep that layout across rounds. The other controls pause the game or
+enter **Full screen**. On phones, scores and turn actions sit below the
+clues; on wider screens they sit alongside them.
 
 ### When does the game end?
 

@@ -14,7 +14,8 @@ const mix = new Set();
 let firstCard = '';
 let names, game, card, deck = [], last = '';
 const mobile = window.matchMedia('(max-width: 800px)');
-let listMode = mobile.matches;
+let layout = 'auto';
+let previewList = mobile.matches;
 const saveKey = 'dumb-9.game.v1';
 let savedGame, saveFailed = false;
 
@@ -130,14 +131,34 @@ const wheelSize = new ResizeObserver(entries => {
   for (const { target } of entries) if (target.isConnected) fitWheel(target);
 });
 
+// Measure wrapped text at the grid's actual width, before restoring scroll.
+function fitTiles(tiles) {
+  tiles.classList.remove('rows');
+  if (!mobile.matches) return;
+  const line = parseFloat(getComputedStyle(tiles).lineHeight);
+  const long = [...tiles.querySelectorAll('.clue .fit')].some(text =>
+    text.getBoundingClientRect().height > line * 3);
+  tiles.classList.toggle('rows', long);
+}
+window.addEventListener('resize', () => {
+  const tiles = document.querySelector('.playing .tiles');
+  if (tiles && layout === 'auto') {
+    const scroll = tiles.scrollTop;
+    fitTiles(tiles);
+    tiles.scrollTop = scroll;
+  }
+});
+
 function board(q, preview = false, pending = null) {
   wheelSize.disconnect();
+  const listMode = preview ? previewList : layout !== 'wheel';
   const surface = el('section', listMode ? 'tiles' : 'wheel');
   surface.dataset.type = q.metadata.type;
   surface.lang = q.metadata.language;
   const content = el('div', 'fit', el('h2', '', q.prompt));
   if (q.metadata.type === 'choice') content.append(el('p', 'choices', q.choices.join(' · ')));
-  surface.append(el('div', 'center', content));
+  const center = el('div', 'center', content);
+  if (preview || !listMode) surface.append(center);
   q.items.forEach((item, index) => {
     const pick = !preview && game.picks.find(p => p.index === index);
     const revealed = !preview && (Boolean(pick) || game.phase !== 'playing' ||
@@ -169,14 +190,17 @@ function board(q, preview = false, pending = null) {
   const wrap = el('div', preview ? 'board preview-board' : 'board', surface);
   if (!listMode) wheelSize.observe(surface);
   wrap.inert = pending !== null;
-  const toggle = preview ? button('', null, 'link') : $('#view');
-  toggle.textContent = listMode ? 'Wheel view' : 'List view';
-  toggle.onclick = () => {
-    listMode = !listMode;
-    wrap.replaceWith(board(q, preview, pending));
-    if (!preview) saveProgress(pending);
-  };
-  if (preview) wrap.append(toggle);
+  if (preview) {
+    wrap.append(button(listMode ? 'Wheel view' : 'List view', () => {
+      previewList = !previewList;
+      wrap.replaceWith(board(q, true));
+    }, 'link'));
+  } else if (listMode) {
+    center.lang = q.metadata.language;
+    center.dataset.type = q.metadata.type;
+    wrap.prepend(center);
+    if (layout === 'rows') surface.classList.add('rows');
+  }
   return wrap;
 }
 
@@ -242,7 +266,7 @@ function saveProgress(index) {
   if (game.phase === 'finished') return storeProgress(null);
   // Freeze the current question in case a catalog is edited between turns.
   storeProgress({
-    game, card, index, last, language, answerMode, truthRule, listMode,
+    game, card, index, last, language, answerMode, truthRule, layout,
     catalogs: [...mix], prefixes: db.prefixes(mix), remaining: deck.map(cardKey),
   });
 }
@@ -261,7 +285,8 @@ async function resumeGame() {
     deck = saved.remaining.map(id => byId.get(id)).filter(Boolean);
     mix.clear();
     for (const id of saved.catalogs) mix.add(id);
-    ({ game, card, last, language, answerMode, truthRule, listMode } = saved);
+    ({ game, card, last, language, answerMode, truthRule } = saved);
+    layout = saved.layout ?? (saved.listMode === false ? 'wheel' : 'auto');
     $('#notice').textContent = '';
     screen('playing');
     renderGame(saved.index);
@@ -280,7 +305,7 @@ function newGame(fromLibrary = false, opener = '') {
   answerMode = 'spoken';
   truthRule = 'both';
   firstCard = opener;
-  listMode = mobile.matches;
+  layout = 'auto';
   mix.clear();
   if (fromLibrary) mix.add(catalog);
   else language = preferredLanguage();
@@ -324,7 +349,7 @@ function setup(step) {
     pickLanguage(body);
   } else if (step === 1) {
     body.classList.add('picker');
-    pickCatalogs(body, next);
+    pickCatalogs(body, next, footer);
   } else if (step === 2) {
     editPlayers(body);
   } else if (step === 3) {
@@ -352,7 +377,7 @@ function setup(step) {
     };
     body.append(el('h1', '', 'Game summary'));
     summary('Language', languageNames.of(language), 0);
-    summary(`Catalogs · ${questions(total)}`, [...mix].map(id => db.name(id, language)).join(' + '), 1);
+    summary(`Catalogs · ${questions(total)}`, [...mix].map(id => catalogTitle(id, language)).join(' + '), 1);
     if (firstCard) body.append(el('p', '', `First card: ${db.records.get(firstCard).card.prompt}`));
     summary('Turn order', players().join(' → '), 2);
     summary('Game options', `${target} points · ${answerMode === 'spoken' ? 'Say it aloud' : 'Choose on screen'} · ${truthRule === 'true' ? 'True only' : 'Yes or no'}`, 3);
@@ -381,9 +406,17 @@ function pickLanguage(body) {
   }
 }
 
+function catalogTitle(id, tag) {
+  const entry = db.entries.get(id);
+  const name = entry?.languages[tag]?.name;
+  if (!name || !entry.source) return db.name(id, tag);
+  const repo = entry.source.name;
+  return name === repo || name.startsWith(`${repo} · `) ? name : `${name} · ${repo}`;
+}
+
 function catalogLabel(id, tag) {
   const { icon, tags } = db.details(id, tag);
-  const label = el('span', 'catalog-label', db.name(id, tag));
+  const label = el('span', 'catalog-label', catalogTitle(id, tag));
   if (icon) label.prepend(face(icon));
   if (tags.length) label.append(el('small', '', tags.join(' · ')));
   return label;
@@ -409,15 +442,22 @@ function catalogSearch(options, grid) {
   return search;
 }
 
-function pickCatalogs(body, next) {
+function pickCatalogs(body, next, footer) {
   const counts = db.counts();
-  const chips = el('div', 'mix');
   const grid = el('div', 'decks');
   const total = el('b', 'total');
   total.setAttribute('role', 'status');
+  footer.insertBefore(total, next);
+  const clear = button('Clear', () => {
+    mix.clear();
+    firstCard = '';
+    update();
+  }, 'link');
   const options = db.available(language, counts).map(([id]) => {
-    const option = button(catalogLabel(id, language), () => toggle(id), 'deck');
-    option.append(el('small', '', questions(counts.get(id)[language])));
+    const { icon } = db.details(id, language);
+    const label = el('span', '', catalogTitle(id, language), el('small', '', questions(counts.get(id)[language])));
+    const option = button(label, () => toggle(id), 'deck');
+    if (icon) option.prepend(face(icon));
     return { id, tag: language, option };
   });
   function toggle(id) {
@@ -427,20 +467,14 @@ function pickCatalogs(body, next) {
     update();
   }
   function update() {
-    chips.replaceChildren();
     let sum = 0;
-    for (const id of mix) {
-      const name = db.name(id, language);
-      const chip = button(`${name}  ×`, () => toggle(id), 'secondary');
-      chip.setAttribute('aria-label', `Remove ${name}`);
-      chips.append(chip);
-      sum += counts.get(id)[language];
-    }
+    for (const id of mix) sum += counts.get(id)[language];
     for (const { id, option } of options) option.setAttribute('aria-pressed', mix.has(id));
-    total.textContent = sum ? questions(sum) : 'Choose one or more catalogs';
+    total.replaceChildren(questions(sum), el('small', '', `${mix.size} catalog${mix.size === 1 ? '' : 's'}`));
+    clear.disabled = !sum;
     next.disabled = !sum;
   }
-  body.append(eyebrow(languageNames.of(language)), el('h1', '', 'Pick your mix'), total, chips,
+  body.append(row(el('h1', '', 'Pick your mix'), eyebrow(languageNames.of(language)), clear),
     catalogSearch(options, grid), grid);
   update();
 }
@@ -484,6 +518,7 @@ function draw() {
   }
   card = deck.pop();
   last = '';
+  main.querySelector('.tiles')?.scrollTo(0, 0);
   renderGame();
   window.scrollTo(0, 0);
 }
@@ -581,10 +616,13 @@ function renderGame(index = null) {
   const leaders = players.filter(p => p.score === high);
   const result = leaders.length === 1 ? `${leaders[0].name} wins!` : `Tie: ${leaders.map(p => p.name).join(' & ')}`;
   const title = playing ? `${players[turn].name}’s turn` : phase === 'finished' ? result : 'Round complete';
-  const info = panel(eyebrow(`${db.name(source(card), language)} / Round ${round} · ${game.target} pts`),
-    el('h1', '', title));
+  const meta = eyebrow(`${catalogTitle(source(card), language)} · Round ${round} · ${game.target} pts`);
+  if (playing) meta.append(el('span', '', `${10 - game.picks.length} left`));
+  const scores = el('div', 'scores');
+  const turnInfo = el('div', 'turn', el('h1', '', title));
+  const info = panel(scores, turnInfo);
   const photo = card.metadata.questionType === 'image' || card.metadata.answerType === 'image';
-  const focused = (pending && mobile.matches) || (index !== null && photo);
+  const focused = index !== null && (mobile.matches || photo);
   if (focused) {
     const dialog = el('dialog', 'question-screen', eyebrow(title),
       answerPanel(index, pending, focused));
@@ -595,7 +633,7 @@ function renderGame(index = null) {
     };
     info.append(dialog);
   } else if (index !== null) info.append(answerPanel(index, pending, focused));
-  else info.append(el('p', '', !playing ? 'Scores are final for this card. Tap any clue to review its answer.'
+  else turnInfo.append(el('p', '', !playing ? 'Scores are final for this card. Tap any clue to review its answer.'
     : card.metadata.questionType === 'image' ? 'Tap an image to enlarge it. You can go back before answering.'
     : hint(card.metadata.type)));
   info.classList.add('match');
@@ -606,23 +644,42 @@ function renderGame(index = null) {
   players.forEach((p, i) => {
     const status = !playing ? `+${p.held} scored` : p.status === 'out' ? 'Out'
       : p.status === 'passed' ? `Passed · +${p.held} safe` : `+${p.held} at risk`;
-    info.append(el('div', `player score ${playing && turn === i ? 'current' : ''}`,
-      el('span', `dot p${i}`), el('b', '', p.name), el('span', '', status), el('strong', '', p.score)));
+    const short = !playing || p.status === 'active' ? `+${p.held}`
+      : p.status === 'out' ? 'Out' : `Safe +${p.held}`;
+    const state = el('span', 'status', el('span', 'full', status), el('span', 'short', short));
+    state.title = status;
+    scores.append(el('div', `player score ${playing && turn === i ? 'current' : ''}`,
+      el('span', `dot p${i}`), el('b', '', p.name), el('strong', '', p.score), state));
   });
   if (last && index === null) info.append(el('p', 'last', last));
-  if (playing && !pending) info.append(button(players[turn].held ? `Pass & keep ${players[turn].held}` : 'Pass for this card', () => {
+  if (playing && !pending) info.append(button(players[turn].held ? `Pass & keep ${players[turn].held}` : 'Pass', () => {
     const { name, held } = players[turn];
     last = `${name} passed with ${held}.`;
     game = pass(game);
     renderGame();
-  }, 'primary'), el('small', '', `${10 - game.picks.length} choices left`));
+  }, 'primary'));
   else if (phase === 'summary') info.append(button('Next round →', () => {
     game = nextRound(game);
     draw();
   }, 'primary'));
   else if (phase === 'finished') info.append(button('New game', () => newGame(), 'primary'), button('Home', home, 'link'));
   if (!playing && card.metadata.origin) info.append(el('small', 'origin', `Origin: ${card.metadata.origin}`));
-  main.replaceChildren(board(card, false, pending ? index : null), info);
+  const view = $('#view');
+  view.value = layout;
+  view.onchange = () => {
+    layout = view.value;
+    renderGame(index);
+  };
+  const previous = main.querySelector('.tiles');
+  const scroll = previous?.scrollTop ?? 0;
+  const atBottom = scroll > 0 && scroll + previous.clientHeight >= previous.scrollHeight - 1;
+  const wrap = board(card, false, pending ? index : null);
+  if (layout === 'wheel') info.prepend(meta);
+  else wrap.querySelector('.center').prepend(meta);
+  main.replaceChildren(wrap, info);
+  const tiles = wrap.querySelector('.tiles');
+  if (layout === 'auto') fitTiles(tiles);
+  if (tiles) tiles.scrollTop = atBottom ? tiles.scrollHeight : scroll;
   if (focused) {
     info.querySelector('dialog').showModal();
   } else if (pending) {
@@ -823,7 +880,9 @@ $('#reset').onclick = () => {
 const fullscreen = $('#fullscreen');
 function syncFullscreen() {
   const active = document.fullscreenElement || document.body.classList.contains('focus');
-  fullscreen.textContent = active ? 'Exit full screen' : 'Full screen';
+  fullscreen.title = active ? 'Exit full screen' : 'Full screen';
+  fullscreen.setAttribute('aria-label', fullscreen.title);
+  fullscreen.textContent = active ? '↙' : '⛶';
 }
 document.addEventListener('fullscreenchange', syncFullscreen);
 fullscreen.onclick = async () => {
