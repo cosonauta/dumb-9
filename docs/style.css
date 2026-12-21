@@ -145,12 +145,26 @@ small,.link { text-align: center; color: #413e49 }
 .radio-group { border: 0; padding: 0; margin: 0; min-width: 0 }
 .radio-group legend { padding: 0; margin-bottom: 8px }
 .radio-group .row { align-items: stretch }
-.radio-group label {
+.radio-group label, .reveal-setting {
   flex: 1; display: flex; align-items: center; gap: 8px; padding: 12px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
   font-weight: 650; cursor: pointer; line-height: 1.25;
 }
 .radio-group input { flex: none; margin: 0; width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer }
+.reveal-setting { justify-content: space-between }
+.reveal-setting input {
+  appearance: none; flex: none; width: 46px; height: 26px; padding: 3px;
+  margin: 0; border-radius: 20px; background: #696876; cursor: pointer;
+}
+.reveal-setting input::before {
+  content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: white;
+}
+.reveal-setting input:checked { background: var(--blue) }
+.reveal-setting input:checked::before { transform: translateX(20px) }
+@media (forced-colors: active) {
+  .reveal-setting input { appearance: auto }
+  .reveal-setting input::before { display: none }
+}
 .answer .illustration { width: 64px; height: 64px; margin: 0 }
 .illustrated { display: flex; align-items: center; gap: 12px }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
@@ -256,7 +270,7 @@ footer button:disabled { cursor: default; opacity: .46 }
 .deck { background: var(--paper); border: 1px solid var(--line); text-align: left; padding: 18px 42px 18px 16px; position: relative; overflow-wrap: anywhere }
 .deck small { display: block; font-weight: 500; text-align: left; margin-top: 4px }
 .deck::after { content: '+'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: #ebe9df; border-radius: 50%; width: 24px; text-align: center; font-size: 1rem }
-.deck[aria-pressed=true], .radio-group label:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); background: #eef0ff }
+.deck[aria-pressed=true], .radio-group label:has(:checked), .reveal-setting:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); background: #eef0ff }
 .deck[aria-pressed=true]::after { content: '✓'; background: var(--blue); color: white }
 .row .deck { flex: 1; font-size: 1.5rem }
 .row .deck small { font-size: .9rem }
@@ -272,6 +286,12 @@ footer button:disabled { cursor: default; opacity: .46 }
 #tools .logo { font-size: clamp(1.55rem, 3vw, 2.4rem); margin-right: auto }
 #tools :is(button, select) { background: #19182710; border: 0; width: auto; min-width: 44px; height: 44px; padding: 8px; font-weight: 750 }
 #tools button { font-size: 1.25rem }
+#tools #skip { font-size: .95rem }
+.playing .slot:disabled { cursor: default }
+@media (max-width: 430px) {
+  #tools:has(#skip:not([hidden])) .logo { display: none }
+  #tools #skip { margin-right: auto }
+}
 .playing.focus #tools .logo, :fullscreen #tools .logo { visibility: hidden }
 .playing main {
   flex: 1; min-height: 0; padding: 0; gap: var(--space);

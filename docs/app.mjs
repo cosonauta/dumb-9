@@ -1,7 +1,7 @@
 import { cardKey, Library, pack, tutorial, types, validate } from './catalog.mjs';
 import { openStorage } from './storage.mjs';
 import { rasterURL } from './raster.mjs';
-import { start, play, pass, nextRound } from './game.mjs';
+import { start, play, pass, skipCard, nextRound } from './game.mjs';
 
 const $ = selector => document.querySelector(selector);
 const main = $('main');
@@ -9,7 +9,7 @@ const landing = $('#landing');
 const db = new Library();
 const languageNames = new Intl.DisplayNames('en', { type: 'language' });
 let catalog = null, language = 'en', target = 30;
-let answerMode, truthRule;
+let answerMode, truthRule, revealRemaining;
 const mix = new Set();
 let firstCard = '';
 let names, game, card, deck = [], last = '';
@@ -161,7 +161,7 @@ function board(q, preview = false, pending = null) {
   if (preview || !listMode) surface.append(center);
   q.items.forEach((item, index) => {
     const pick = !preview && game.picks.find(p => p.index === index);
-    const revealed = !preview && (Boolean(pick) || game.phase !== 'playing' ||
+    const revealed = !preview && (Boolean(pick) || (game.phase !== 'playing' && revealRemaining) ||
       (pending === index && scoring(q.metadata.type) === 'spoken'));
     const option = optionFace(item);
     const clue = el('span', 'clue', typeof option === 'string' ? el('span', 'fit', option) : option);
@@ -183,7 +183,8 @@ function board(q, preview = false, pending = null) {
         if (!revealed && scoring(q.metadata.type) === 'true') score(index, item.answer);
         else renderGame(index);
       };
-      slot.onclick = photo && !revealed ? () => inspect(q, index, choose) : choose;
+      if (game.phase !== 'playing' && !revealed) slot.disabled = true;
+      else slot.onclick = photo && !revealed ? () => inspect(q, index, choose) : choose;
     }
     surface.append(slot);
   });
@@ -266,7 +267,7 @@ function saveProgress(index) {
   if (game.phase === 'finished') return storeProgress(null);
   // Freeze the current question in case a catalog is edited between turns.
   storeProgress({
-    game, card, index, last, language, answerMode, truthRule, layout,
+    game, card, index, last, language, answerMode, truthRule, revealRemaining, layout,
     catalogs: [...mix], prefixes: db.prefixes(mix), remaining: deck.map(cardKey),
   });
 }
@@ -285,7 +286,7 @@ async function resumeGame() {
     deck = saved.remaining.map(id => byId.get(id)).filter(Boolean);
     mix.clear();
     for (const id of saved.catalogs) mix.add(id);
-    ({ game, card, last, language, answerMode, truthRule } = saved);
+    ({ game, card, last, language, answerMode, truthRule, revealRemaining = false } = saved);
     layout = saved.layout ?? (saved.listMode === false ? 'wheel' : 'auto');
     $('#notice').textContent = '';
     screen('playing');
@@ -304,6 +305,7 @@ function newGame(fromLibrary = false, opener = '') {
   target = 30;
   answerMode = 'spoken';
   truthRule = 'both';
+  revealRemaining = false;
   firstCard = opener;
   layout = 'auto';
   mix.clear();
@@ -360,13 +362,19 @@ function setup(step) {
       option.setAttribute('aria-pressed', n === target);
       lengths.append(option);
     }
+    const reveal = el('input', '');
+    reveal.type = 'checkbox';
+    reveal.setAttribute('role', 'switch');
+    reveal.checked = revealRemaining;
+    reveal.onchange = () => { revealRemaining = reveal.checked; };
     body.append(el('h1', '', 'Game options'), eyebrow('Points to win'), lengths,
       radioGroup('Choice and true/false answers', 'answerMode',
         [['spoken', 'Say it aloud'], ['screen', 'Choose on screen']], answerMode, value => { answerMode = value; }),
       el('p', 'option-note', 'Say answers aloud and mark them yourself, or choose on screen for automatic scoring.'),
       radioGroup('True/false rule', 'truthRule',
         [['both', 'Yes or no'], ['true', 'True only']], truthRule, value => { truthRule = value; }),
-      el('p', 'option-note', 'True only overrides the answer setting: tapping counts as yes and scores immediately.'));
+      el('p', 'option-note', 'True only overrides the answer setting: tapping counts as yes and scores immediately.'),
+      el('label', 'reveal-setting', 'Reveal remaining answers at the end of each round', reveal));
   } else {
     const counts = db.counts();
     const total = [...mix].reduce((sum, id) => sum + counts.get(id)[language], 0);
@@ -380,7 +388,7 @@ function setup(step) {
     summary(`Catalogs · ${questions(total)}`, [...mix].map(id => catalogTitle(id, language)).join(' + '), 1);
     if (firstCard) body.append(el('p', '', `First card: ${db.records.get(firstCard).card.prompt}`));
     summary('Turn order', players().join(' → '), 2);
-    summary('Game options', `${target} points · ${answerMode === 'spoken' ? 'Say it aloud' : 'Choose on screen'} · ${truthRule === 'true' ? 'True only' : 'Yes or no'}`, 3);
+    summary('Game options', `${target} points · ${answerMode === 'spoken' ? 'Say it aloud' : 'Choose on screen'} · ${truthRule === 'true' ? 'True only' : 'Yes or no'} · ${revealRemaining ? 'Reveal remaining answers' : 'Keep unplayed answers hidden'}`, 3);
   }
   main.replaceChildren(steps, body, footer);
   window.scrollTo(0, 0);
@@ -511,7 +519,7 @@ function draw() {
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
     if (deck.length > 1 && card && cardKey(deck.at(-1)) === cardKey(card)) deck.unshift(deck.pop());
-    if (game.round === 1 && firstCard) {
+    if (!card && firstCard) {
       const index = deck.findIndex(q => cardKey(q) === firstCard);
       if (index >= 0) deck.push(...deck.splice(index, 1));
     }
@@ -608,9 +616,11 @@ function answerPanel(index, pending, focused) {
 }
 
 function renderGame(index = null) {
-  saveProgress(index);
   const { phase, players, round, turn } = game;
   const playing = phase === 'playing';
+  // Older saves can have an unplayed answer open for review.
+  if (!playing && !revealRemaining && !game.picks.some(p => p.index === index)) index = null;
+  saveProgress(index);
   const pending = playing && index !== null && !game.picks.some(p => p.index === index);
   const high = Math.max(...players.map(p => p.score));
   const leaders = players.filter(p => p.score === high);
@@ -633,7 +643,8 @@ function renderGame(index = null) {
     };
     info.append(dialog);
   } else if (index !== null) info.append(answerPanel(index, pending, focused));
-  else turnInfo.append(el('p', '', !playing ? 'Scores are final for this card. Tap any clue to review its answer.'
+  else turnInfo.append(el('p', '', !playing ? 'Scores are final for this card.' +
+    (revealRemaining || game.picks.length ? ' Tap a revealed answer to review it.' : '')
     : card.metadata.questionType === 'image' ? 'Tap an image to enlarge it. You can go back before answering.'
     : hint(card.metadata.type)));
   info.classList.add('match');
@@ -664,6 +675,14 @@ function renderGame(index = null) {
   }, 'primary'));
   else if (phase === 'finished') info.append(button('New game', () => newGame(), 'primary'), button('Home', home, 'link'));
   if (!playing && card.metadata.origin) info.append(el('small', 'origin', `Origin: ${card.metadata.origin}`));
+  const skip = $('#skip');
+  skip.hidden = !playing || pending || (!deck.length && cards().length < 2);
+  skip.onclick = () => {
+    if ((game.picks.length || players.some(p => p.status !== 'active')) &&
+        !confirm('Skip this card and restart the round? All players lose their points from this card.')) return;
+    game = skipCard(game);
+    draw();
+  };
   const view = $('#view');
   view.value = layout;
   view.onchange = () => {

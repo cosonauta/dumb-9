@@ -22,6 +22,7 @@
   <p id="notice" role="status"></p>
   <div id="tools">
     <strong class="logo">Dumb-9</strong>
+    <button id="skip" hidden>Skip card</button>
     <select id="view" aria-label="Board layout">
       <option value="auto">Auto</option>
       <option value="grid">Grid</option>
@@ -70,8 +71,9 @@
       <li><b>True/false:</b> Yes and no can both be correct. In <b>True only</b>, each tap means yes and scores immediately. Pass when you think no true options remain.</li>
       <li><b>Correct</b> earns one point at risk. <b>Incorrect</b> loses all your points for this card and puts you out until the next round. Either way, play moves clockwise to the next active player.</li>
       <li><b>Pass</b> to keep this card’s points and sit out until the next round. The last active player may keep answering or pass.</li>
+      <li><b>Skip card</b> to restart the round with a different card. Only points from earlier rounds carry over.</li>
     </ol>
-    <p>Score the round after ten reveals or when everyone has passed or missed. The next player clockwise from the previous starter starts the new round.</p>
+    <p>Score the round after ten reveals or when everyone has passed or missed. Unplayed answers stay hidden unless you enable <b>Reveal remaining answers</b> in Game options. The next player clockwise from the previous starter starts the new round.</p>
     <p>Once anyone reaches 30 points (15 for a short game), the highest total wins. Tied leaders share the win.</p>
     <a href="./docs.md" target="_blank" rel="noopener">Full rules and JSON / JSONL catalog guide</a>
   </dialog>

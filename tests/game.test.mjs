@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, play, pass, nextRound } from '../docs/game.mjs';
+import { start, play, pass, skipCard, nextRound } from '../docs/game.mjs';
+
+test('skipping restarts the same round, preserving only earlier scores', () => {
+  const end = pass(pass(play(start(['A', 'B']), 0, true)));
+  assert.throws(() => skipCard(end));
+  const second = nextRound(end);
+  const partial = pass(play(play(second, 0, true), 1, true));
+  assert.deepEqual(skipCard(partial), second);
+  assert.equal(skipCard(partial).players[0].score, 1);
+});
 
 test('one pick per turn; passing protects points and missing loses the whole card', () => {
   let state = start(['A', 'B', 'C']);
