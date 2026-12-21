@@ -27,7 +27,7 @@ header { justify-content: space-between; padding: 20px 0; border-bottom: 1px sol
 .selected, .selected:hover { color: white; background: var(--ink) }
 .secondary, .primary, #landing button {
   background: var(--paper); color: var(--ink); font-weight: 800;
-  border: 2px solid var(--ink); box-shadow: 0 4px var(--ink);
+  border: 2px solid var(--ink); box-shadow: 0 var(--button-depth, 4px) var(--ink);
 }
 .secondary:hover, #landing button:hover { background: white }
 #notice { color: #923005 }
@@ -275,7 +275,6 @@ footer button:disabled { cursor: default; opacity: .46 }
 .row .deck { flex: 1; font-size: 1.5rem }
 .row .deck small { font-size: .9rem }
 :is(.row .deck, .language)[aria-pressed=false]::after { content: ' '; height: 24px }
-.add { border: 1px dashed #aaa99f }
 .wizard .player button { padding: 0 8px }
 .playing {
   width: 96%; --space: clamp(8px, 1.6dvh, 20px);
@@ -284,7 +283,7 @@ footer button:disabled { cursor: default; opacity: .46 }
 }
 .playing #tools { display: flex; align-items: center; gap: 6px }
 #tools .logo { font-size: clamp(1.55rem, 3vw, 2.4rem); margin-right: auto }
-#tools :is(button, select) { background: #19182710; border: 0; width: auto; min-width: 44px; height: 44px; padding: 8px; font-weight: 750 }
+#tools .secondary { --button-depth: 2px; width: auto; min-width: 44px; height: 44px; padding: 6px; font-weight: 750 }
 #tools button { font-size: 1.25rem }
 #tools #skip { font-size: .95rem }
 .playing .slot:disabled { cursor: default }
