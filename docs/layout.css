@@ -117,8 +117,26 @@
   .tiles .swatch .fit { min-width: 0 }
 
   /* Catalogs and dialogs */
+  .catalog-browser { container-type: inline-size }
+  .catalog-browser:only-child { grid-column: 1/-1 }
+  .catalog-heading, .catalog-filters, .catalog-pages {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .catalog-heading h1 { margin: 0 }
+  .catalog-filters { align-items: end }
+  .catalog-filters .field { flex: 1 1 12rem }
+  .catalog-filters .field:first-child { flex: 3 1 19rem }
+  .catalog-pages[hidden] { display: none }
+  .catalog-pages { gap: 4px; font-size: .9rem }
+  .catalog-pages button { padding-inline: 8px }
+  .catalog-grid { scroll-margin-top: 70px }
+  .catalog-details > .link { justify-self: start }
+  @container (min-width: 46rem) {
+    .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .catalog-grid .entry:only-child { grid-column: 1/-1 }
+  }
   .entry { justify-content: space-between; text-align: left }
-  .entry b { font-size: .78rem; text-align: right }
+  .entry b { font-size: .78rem; text-align: right; flex-shrink: 0; max-width: 35% }
   .catalog-label { display: block; min-width: 0; overflow-wrap: anywhere }
   .catalog-label .illustration { display: inline-block; vertical-align: middle; width: 2em; height: 2em; margin: 0 .45em 0 0 }
   .catalog-label small { display: block; text-align: left; margin: 6px 0 }
@@ -269,6 +287,7 @@
     nav button { padding: 8px; font-size: .83rem }
     .logo { font-size: 1.7rem }
     main { grid-template-columns: 100%; padding: 24px 0; gap: 20px }
+    .catalog-details { grid-row: 1 }
     .panel { gap: 10px }
     .steps { gap: 0 }
     .steps button { padding: 10px; min-width: 40px; font-size: .86rem }
