@@ -10,7 +10,7 @@ you already know how to play Dumb-9.
 
 Serve the `docs/` directory over HTTP or HTTPS,
 including `catalogs/`. Any static host with JavaScript MIME support for `.mjs`
-works. See [the player and catalog guide](docs/docs.md) for rules and JSON examples.
+works. See the [rules](docs/docs.md), [authoring guide](docs/create-questions.md) and [catalog reference](docs/catalogs.md).
 
 ## Local development
 
@@ -30,9 +30,9 @@ Separate language files are fetched on demand. Local imports override matching
 ULIDs and survive reloads in IndexedDB. Export them to back up or transfer.
 
 **Catalogs → Catalog repositories** connects multiple public GitHub, S3 or
-other HTTPS collections. See [connecting and publishing repositories](docs/docs.md#catalog-repositories)
+other HTTPS collections. See [connecting](docs/docs.md#catalog-repositories) and [publishing repositories](docs/catalogs.md#publish-a-catalog-repository)
 for the manifest format, browser caching and CORS. To share everything at
-one URL, [bundle editions in JSONL](docs/docs.md#single-file-jsonl-repositories). The generated
+one URL, [bundle editions in JSONL](docs/catalogs.md#single-file-jsonl-repositories). The generated
 [`index.json`](docs/catalogs/index.json) and its catalog folders can also be
 published as a standalone repository. `owners.mjs` is only used by this app.
 
@@ -44,14 +44,14 @@ generate additional imports with `tests/fixtures/catalogs.mjs`.
 To bundle a catalog, add `docs/catalogs/<slug>/<language>.json`, for example
 `docs/catalogs/generic/es.json`. Use a stable lowercase directory slug and a
 canonical language tag such as `es` or `pt-BR`. Use top-level `"schemaVersion": 1`
-in each document. See [versions and JSON Schemas](docs/docs.md#versions-and-json-schemas).
+in each document. See [versions and JSON Schemas](docs/catalogs.md#versions-and-json-schemas).
 Provide a localized
 `metadata.name`, matching `metadata.language`, and nonempty `questions`.
 Each edition stands alone: languages need not have the same questions or
 counts. Never reuse IDs across files. The generated index lists each edition's
 name and count. `owners.mjs` is loaded for imports retaining IDs and migration
 of older local overrides.
-An optional [`metadata.json`](docs/docs.md#shared-catalog-details-optional)
+An optional [`metadata.json`](docs/catalogs.md#shared-catalog-details-optional)
 beside the editions provides an SVG icon and localized search tags. One
 catalog may set `tutorial` to `true` there for first placement and gameplay tips.
 Regenerate and commit
@@ -73,7 +73,7 @@ node scripts/validate-catalogs.mjs docs/catalogs/generic/es.json
 
 It reports errors by file and one-based question/item number, checks ID
 uniqueness across the supplied files, and exits nonzero on failure. Run the
-full check before publishing. See [authoring limits](docs/docs.md#questions).
+full check before publishing. See [authoring limits](docs/catalogs.md#questions).
 
 ## Themes
 

@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dumb9.xabi.dev/schemas/repository.v1.schema.json",
   "title": "Dumb-9 catalog repository v1",
   "type": "object",
   "required": ["schemaVersion", "name", "catalogs"],
