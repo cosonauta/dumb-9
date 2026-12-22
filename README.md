@@ -75,6 +75,38 @@ It reports errors by file and one-based question/item number, checks ID
 uniqueness across the supplied files, and exits nonzero on failure. Run the
 full check before publishing. See [authoring limits](docs/docs.md#questions).
 
+## Themes
+
+To restyle the game, replace the `theme.css` link in `docs/index.html` with
+your stylesheet. The bundled [theme.css](docs/theme.css) pins the original
+shades. Without those overrides, [style.css](docs/style.css) derives hover,
+selection, borders, secondary buttons and the wheel rim from your palette:
+
+```css
+:root {
+  --background: #ffda32;
+  --surface: #fff9e8;
+  --text: #191827;
+  --accent: #2447ff;
+  --on-accent: white;
+  --font: system-ui, sans-serif;
+  --radius: 12px;
+  --button-depth: 4px;
+}
+```
+
+For small tweaks to the original, load overrides **after** `theme.css` instead.
+Both visual rules and [responsive layout](docs/layout.css) use the `game`
+cascade layer, so normal unlayered selectors win without `!important`.
+Match the HTML `theme-color` meta tag to the background for browser chrome.
+
+`--font` sets body type, `--font-heading` sets headings, `--font-display`
+styles the wordmark and `--font-wheel` fits the tightest labels. Use lengths
+for `--radius` and `--button-depth` (including `0px` for flat buttons).
+Check long questions on both board layouts after changing fonts. Keep
+`--player-1` through `--player-4` distinct and use `--type-*` for question
+categories. Color answers come from the catalog, independent of the theme.
+
 ## Continuous integration
 
 GitHub Actions runs these checks on every push and pull request with Node.js 24:

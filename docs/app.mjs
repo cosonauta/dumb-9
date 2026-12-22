@@ -336,7 +336,7 @@ function radioGroup(title, name, options, current, onChange) {
 function setup(step) {
   const steps = el('div', 'steps');
   ['Language', 'Catalogs', 'Players', 'Options', 'Summary'].forEach((label, i) => {
-    const item = button(i < step ? '✓' : i + 1, () => setup(i), i === step ? 'selected' : '');
+    const item = button(i < step ? '✓' : i + 1, () => setup(i));
     item.append(el('span', '', ` ${label}`));
     item.setAttribute('aria-label', `${i + 1}. ${label}`);
     item.disabled = i >= step;
@@ -775,8 +775,6 @@ function repositories(message = '') {
 }
 
 function library(message = '') {
-  $('#home').className = '';
-  $('#library').className = 'selected';
   const list = panel(eyebrow('Browser library'), el('h1', '', 'Catalogs'),
     button('Catalog repositories', () => repositories(), 'secondary'));
   const counts = db.counts();
@@ -784,7 +782,8 @@ function library(message = '') {
   for (const id of db.catalogs.keys()) {
     const langs = tags(counts.get(id));
     const tag = langs.includes(language) ? language : langs[0] ?? language;
-    const entry = button(catalogLabel(id, tag), () => selectCatalog(id, tag), `entry ${catalog === id ? 'selected' : ''}`);
+    const entry = button(catalogLabel(id, tag), () => selectCatalog(id, tag), 'entry');
+    if (catalog === id) entry.setAttribute('aria-current', 'true');
     const labels = Object.entries(counts.get(id) ?? {}).filter(([, n]) => n > 0)
       .map(([tag, n]) => `${tag.toUpperCase()} ${n}`);
     entry.append(el('b', '', labels.join(' · ') || 'Empty'));
