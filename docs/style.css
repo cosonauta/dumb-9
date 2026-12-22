@@ -172,6 +172,8 @@
 
   /* Catalogs and dialogs */
   .catalog-label small { font-weight: 450 }
+  .catalog-pages button:disabled { opacity: .5; cursor: default }
+  .entry:not([aria-current]):hover { border-color: var(--text) }
   [aria-current] .catalog-label small { color: var(--on-text-muted) }
   .repository { background: var(--surface); border-radius: var(--radius) }
   summary { font-weight: bold }

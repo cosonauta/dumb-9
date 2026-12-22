@@ -9,6 +9,7 @@ const landing = $('#landing');
 const db = new Library();
 const languageNames = new Intl.DisplayNames('en', { type: 'language' });
 let catalog = null, language = 'en', target = 30;
+let browsing;
 let answerMode, truthRule, revealRemaining;
 const mix = new Set();
 let firstCard = '';
@@ -223,6 +224,7 @@ async function selectCatalog(id, tag = language) {
     document.body.inert = false;
   }
   library();
+  window.scrollTo(0, 0);
 }
 
 function screen(mode) {
@@ -430,8 +432,33 @@ function catalogLabel(id, tag) {
   return label;
 }
 
-function catalogSearch(options, grid) {
+function catalogPage(matches, grid, pagers) {
+  const size = 12;
+  const pages = Math.ceil(matches.length / size);
+  browsing.page = Math.max(0, Math.min(browsing.page, pages - 1));
+  const start = browsing.page * size;
+  const end = Math.min(start + size, matches.length);
+  function move(delta) {
+    browsing.page += delta;
+    catalogPage(matches, grid, pagers);
+    grid.firstElementChild.focus();
+    grid.scrollIntoView({ block: 'start' });
+  }
+  for (const pager of pagers) {
+    pager.hidden = pages <= 1;
+    if (pager.hidden) continue;
+    const previous = button('← Previous', () => move(-1), 'link');
+    const next = button('Next →', () => move(1), 'link');
+    previous.disabled = !start;
+    next.disabled = end === matches.length;
+    pager.replaceChildren(previous, el('b', '', `${start + 1}–${end} of ${matches.length}`), next);
+  }
+  grid.replaceChildren(...matches.slice(start, end).map(entry => entry.option));
+}
+
+function catalogSearch(options, grid, pagers) {
   const search = el('input', '');
+  if (pagers) search.value = browsing.query;
   search.type = 'search';
   search.placeholder = 'Search by catalog name or tag';
   search.setAttribute('aria-label', search.placeholder);
@@ -441,10 +468,15 @@ function catalogSearch(options, grid) {
   const index = import('./search.mjs').then(({ catalogSearchIndex }) => catalogSearchIndex(entries));
   search.oninput = async () => {
     const query = search.value.trim();
+    if (pagers && browsing.query !== query) {
+      browsing.query = query;
+      browsing.page = 0;
+    }
     const matches = query ? (await index)(query) : entries;
     if (query !== search.value.trim()) return;
-    grid.replaceChildren(...matches.map(entry => entry.option));
-    if (!grid.childElementCount) grid.append('No matching catalogs');
+    if (pagers) catalogPage(matches, grid, pagers);
+    else grid.replaceChildren(...matches.map(entry => entry.option));
+    if (!matches.length) grid.append('No matching catalogs');
   };
   search.oninput();
   return search;
@@ -746,6 +778,7 @@ function download(data, filename) {
 function openLibrary() {
   screen('library');
   language = preferredLanguage();
+  browsing = { language, page: 0, query: '' };
   catalog = null;
   $('#notice').textContent = '';
   library();
@@ -803,13 +836,14 @@ function repositories(message = '') {
 }
 
 function library(message = '') {
-  const list = panel(eyebrow('Browser library'), el('h1', '', 'Catalogs'),
-    button('Catalog repositories', () => repositories(), 'secondary'));
+  const list = panel(el('div', 'catalog-heading', el('h1', '', 'Catalogs'),
+    button('Catalog repositories', () => repositories(), 'secondary')));
+  list.classList.add('catalog-browser');
   const counts = db.counts();
   const options = [];
   for (const id of db.catalogs.keys()) {
     const langs = tags(counts.get(id));
-    const tag = langs.includes(language) ? language : langs[0] ?? language;
+    const tag = langs.includes(browsing.language) ? browsing.language : langs[0] ?? browsing.language;
     const entry = button(catalogLabel(id, tag), () => selectCatalog(id, tag), 'entry');
     if (catalog === id) entry.setAttribute('aria-current', 'true');
     const labels = Object.entries(counts.get(id) ?? {}).filter(([, n]) => n > 0)
@@ -818,13 +852,24 @@ function library(message = '') {
     options.push({ id, tag, option: entry });
   }
   const entries = panel();
+  entries.classList.add('catalog-grid');
+  const pager = el('nav', 'catalog-pages');
+  pager.setAttribute('aria-label', 'Catalog pages');
+  const bottomPager = pager.cloneNode();
+  const search = catalogSearch(options, entries, [pager, bottomPager]);
+  const filters = el('div', 'catalog-filters', field('Search', search));
   const languages = [...new Set([...counts.values()].flatMap(tags))].sort();
-  if (languages.length > 1) list.append(field('Preferred language', select(languageOptions(languages), language, tag => {
-    language = tag;
+  if (languages.length > 1) filters.append(field('Preferred language', select(languageOptions(languages), browsing.language, tag => {
+    browsing.language = tag;
+    browsing.page = 0;
     catalog = null;
     library();
   })));
-  list.append(catalogSearch(options, entries), entries);
+  list.append(filters, pager, entries, bottomPager);
+  if (!catalog) {
+    main.replaceChildren(list);
+    return;
+  }
   const result = el('p', 'result', message);
   result.setAttribute('role', 'status');
   async function write(task) {
@@ -834,15 +879,16 @@ function library(message = '') {
     catch (error) { library(error.message); }
     finally { document.body.inert = false; }
   }
-  if (!catalog) {
-    main.replaceChildren(list, panel(result, el('p', '', 'Select a catalog to preview or play. To add more, open Catalog repositories.')));
-    return;
-  }
   const langs = tags(counts.get(catalog));
   const pool = db.cards(catalog).filter(q => q.metadata.language === language);
   const title = db.name(catalog, language);
   const entry = db.entries.get(catalog);
-  const details = panel(eyebrow(entry?.source ? 'External catalog · Read only' : 'Manage questions'), el('h2', '', title), result);
+  const details = panel(button('← All catalogs', () => {
+    catalog = null;
+    library();
+    window.scrollTo(0, 0);
+  }, 'link'), eyebrow(entry?.source ? 'External catalog · Read only' : 'Manage questions'), el('h2', '', title), result);
+  details.classList.add('catalog-details');
   if (langs.length) details.append(field('Catalog language', select(languageOptions(langs), language,
     tag => selectCatalog(catalog, tag))));
   if (db.needsLoad(catalog, language)) {
