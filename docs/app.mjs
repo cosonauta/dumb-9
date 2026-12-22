@@ -1,4 +1,4 @@
-import { cardKey, Library, pack, tutorial, types, validate } from './catalog.mjs';
+import { cardKey, Library, pack, types, validate } from './catalog.mjs';
 import { openStorage } from './storage.mjs';
 import { rasterURL } from './raster.mjs';
 import { start, play, pass, skipCard, nextRound } from './game.mjs';
@@ -615,6 +615,42 @@ function answerPanel(index, pending, focused) {
   return answer;
 }
 
+const scoreSymbols = {
+  active: 'M12 3 2 21h20L12 3Zm0 7v4m0 3v.2',
+  passed: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  out: 'M6 6l12 12M6 18 18 6',
+  scored: 'M4 12l5 5L20 6',
+};
+function scoreIcon(status) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute('d', scoreSymbols[status]);
+  svg.append(path);
+  return svg;
+}
+function scoreBadge(player, playing) {
+  const status = playing ? player.status : 'scored';
+  const points = `+${player.held}`;
+  const badge = el('span', `status ${status}`, scoreIcon(status), status === 'out' ? 'Out' : points);
+  badge.title = { active: `${points} at risk`, passed: `Passed · ${points} kept`,
+    out: 'Out this round', scored: `${points} scored` }[status];
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', badge.title);
+  return badge;
+}
+function scoreKey(showLast) {
+  const key = el('summary', '',
+    el('span', '', scoreIcon('active'), 'At risk'),
+    el('span', '', scoreIcon('passed'), 'Kept'),
+    el('span', '', scoreIcon('out'), 'Out'));
+  const details = el('details', 'score-key', key);
+  if (showLast && last) details.append(el('p', 'last', last));
+  details.append(el('p', '', 'One pick per turn. A miss loses your points for this card. Pass to keep them and sit out. Kept points count at round end.'));
+  return details;
+}
+
 function renderGame(index = null) {
   const { phase, players, round, turn } = game;
   const playing = phase === 'playing';
@@ -648,21 +684,13 @@ function renderGame(index = null) {
     : card.metadata.questionType === 'image' ? 'Tap an image to enlarge it. You can go back before answering.'
     : hint(card.metadata.type)));
   info.classList.add('match');
-  if (playing && source(card) === tutorial && index === null) {
-    info.append(el('small', 'tip', 'One pick per turn. Pass to protect your points and sit out the rest of this card.'));
-  }
+  if (playing) info.prepend(scoreKey(index === null));
   info.setAttribute('aria-live', 'polite');
   players.forEach((p, i) => {
-    const status = !playing ? `+${p.held} scored` : p.status === 'out' ? 'Out'
-      : p.status === 'passed' ? `Passed · +${p.held} safe` : `+${p.held} at risk`;
-    const short = !playing || p.status === 'active' ? `+${p.held}`
-      : p.status === 'out' ? 'Out' : `Safe +${p.held}`;
-    const state = el('span', 'status', el('span', 'full', status), el('span', 'short', short));
-    state.title = status;
     scores.append(el('div', `player score ${playing && turn === i ? 'current' : ''}`,
-      el('span', `dot p${i}`), el('b', '', p.name), el('strong', '', p.score), state));
+      el('span', `dot p${i}`), el('b', '', p.name), el('strong', '', p.score), scoreBadge(p, playing)));
   });
-  if (last && index === null) info.append(el('p', 'last', last));
+  if (!playing && last && index === null) info.append(el('p', 'last', last));
   if (playing && !pending) info.append(button(players[turn].held ? `Pass & keep ${players[turn].held}` : 'Pass', () => {
     const { name, held } = players[turn];
     last = `${name} passed with ${held}.`;
