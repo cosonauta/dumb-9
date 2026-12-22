@@ -28,11 +28,16 @@
   .primary { font-size: 1.1rem; padding: 14px }
   small,.link { text-align: center }
   .score b { flex: 1 }
-  .score .status { font-size: .86rem }
-  .status .short { display: none }
+  .score .status, .score-key summary span {
+    display: inline-flex; align-items: center; gap: .3em; white-space: nowrap;
+  }
+  .score .status { font-size: .86em; padding: .25em .45em; min-width: 4em; justify-content: center }
+  .score-key { padding: 0; font-size: .85em }
+  .score-key summary span { vertical-align: middle; margin-right: .8em }
+  .score-key p { margin-top: .5em }
+  .score-key svg, .status svg { width: 1.15em; height: 1.15em }
   .score strong { font-size: 1.3rem }
   .last { padding: 10px }
-  .tip { text-align: left }
 
   /* Board and answers */
   .board { container-type: inline-size; text-align: center; min-width: 0 }
@@ -255,7 +260,6 @@
     }
     .playing .tiles .slot .exposed { grid-column: 3; text-align: right }
     .match { font-size: clamp(1rem, 1.35vw, 1.5rem) }
-    .score .status { font-size: .8em }
     .match > .primary { font-size: 1.15em }
   }
   @media (max-width: 800px) {
@@ -299,8 +303,7 @@
     .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px }
     .score { padding: 8px; font-size: .92rem; line-height: 1.2; gap: 5px }
     .score strong { font-size: 1rem }
-    .status .full { display: none }
-    .status .short { display: inline }
+    .score .status { min-width: 0; padding: .2em .3em; gap: .12em }
     .score .dot { width: 12px; height: 12px }
     .tiles { grid-template-columns: 1fr; gap: 4px }
     .tiles .center { padding: 10px }
@@ -331,8 +334,6 @@
     .playing .score { gap: 4px; font-size: .8rem }
     .playing .score strong { font-size: 1rem }
     .playing .dot { width: 9px; height: 9px }
-    .status .full { display: none }
-    .status .short { display: inline }
     .playing .last { padding: 4px; order: 0 }
     .playing .tiles .slot { padding: 5px; font-size: .9rem; gap: 5px }
     .playing .tiles .cap:is(:first-child, .yes, .no) { width: 30px; height: 30px }
