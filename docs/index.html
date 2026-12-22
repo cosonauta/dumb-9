@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Dumb-9 · Ten answers. We miscounted.</title>
   <meta name="theme-color" content="#ffda32">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="help" type="text/markdown" href="./docs.md" title="Dumb-9 rules and guides">
   <link rel="help" type="text/markdown" href="./create-questions.md" title="Create questions">
   <link rel="help" type="text/markdown" href="./catalogs.md" title="Catalog reference (JSON, JSONL)">
@@ -12,6 +14,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./layout.css">
   <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./install.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </head>
 <body class="landing">
@@ -52,10 +55,18 @@
         <button id="resume" class="primary" hidden>Resume game</button>
         <button id="new" class="primary">New game</button>
         <button id="catalogs">Catalogs</button>
-        <button>How to play</button>
+        <button id="instructions">How to play</button>
+        <button id="install" hidden>Install Dumb-9</button>
       </div>
     </section>
   </main>
+  <dialog id="install-guide" aria-labelledby="install-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="install-title">Install Dumb-9</h2>
+    <p id="install-steps"></p>
+    <p>Launch the installed app online once. For extra repositories, open each language you want to play offline.</p>
+    <p id="offline-status" role="status">Downloading bundled catalogs for offline play…</p>
+  </dialog>
   <dialog id="paused" aria-labelledby="paused-title">
     <h2 id="paused-title" tabindex="-1" autofocus>Game paused</h2>
     <form method="dialog" class="panel">

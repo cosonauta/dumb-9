@@ -1,0 +1,16 @@
+{
+  "name": "Dumb-9",
+  "short_name": "Dumb-9",
+  "description": "Pass-and-play trivia for 2–4 players or teams.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffda32",
+  "theme_color": "#ffda32",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

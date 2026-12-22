@@ -12,6 +12,17 @@ Serve the `docs/` directory over HTTP or HTTPS,
 including `catalogs/`. Any static host with JavaScript MIME support for `.mjs`
 works. See the [rules](docs/docs.md), [authoring guide](docs/create-questions.md) and [catalog reference](docs/catalogs.md).
 
+## Installation and offline play
+
+On HTTPS or localhost, choose **Install Dumb-9** on the home screen.
+On iPhone or iPad, use Safari → Share → Add to Home Screen. Launch the
+installed app online once so it can download all bundled languages and
+catalog search. To check offline play, disconnect and reopen the app.
+
+Open each extra repository edition online first to save it in that app's
+IndexedDB. Browser storage can be cleared or evicted. Updates download in
+the background and take effect after all Dumb-9 tabs and windows close.
+
 ## Local development
 
 Run from the repository root. No build or package installation is required.
@@ -26,8 +37,14 @@ python3 -m http.server 4192 --bind 127.0.0.1 --directory docs
 ```
 
 Open <http://127.0.0.1:4192/>. Browser storage is scoped to the origin.
-Separate language files are fetched on demand. Local imports override matching
+Local imports override matching
 ULIDs and survive reloads in IndexedDB. Export them to back up or transfer.
+
+To test offline play locally or publish on another static host, run
+`node scripts/offline-assets.mjs` before serving `docs/`. This generates
+the ignored `docs/offline-assets.js` file. Regenerate after edits when
+testing updates. For live edits, enable **Bypass for network** under
+Chrome DevTools → Application → Service Workers.
 
 **Catalogs → Catalog repositories** connects multiple public GitHub, S3 or
 other HTTPS collections. See [connecting](docs/docs.md#catalog-repositories) and [publishing repositories](docs/catalogs.md#publish-a-catalog-repository)
@@ -35,6 +52,8 @@ for the manifest format, browser caching and CORS. To share everything at
 one URL, [bundle editions in JSONL](docs/catalogs.md#single-file-jsonl-repositories). The generated
 [`index.json`](docs/catalogs/index.json) and its catalog folders can also be
 published as a standalone repository. `owners.mjs` is only used by this app.
+
+## Bundled catalogs
 
 Generic / General is the bundled tutorial and UI reference deck. Test both
 views with **Catalogs → First card**, including the long history and science
@@ -126,7 +145,11 @@ Running the app, game tests or authoring validator does not require npm install.
 
 ## GitHub Pages
 
-GitHub Pages publishes `main` → `/docs` using **Deploy from a branch**.
-`docs/CNAME` sets the custom domain `dumb9.xabi.dev`. Its DNS CNAME points
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+CI generates the offline asset list and revision on every build. After checks
+pass on a push to `main`, it publishes `docs/` to GitHub Pages.
+
+Keep the custom domain `dumb9.xabi.dev` configured in Pages settings (Actions
+deployments ignore `docs/CNAME`). Its DNS CNAME points
 to `cosonauta.github.io`. Keep asset URLs relative for subpath hosting.
 Only put public catalogs in `docs/catalogs/`.

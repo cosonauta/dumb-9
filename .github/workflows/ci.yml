@@ -20,9 +20,33 @@ jobs:
         run: node scripts/validate-catalogs.mjs
       - name: Check generated catalog indexes
         run: node scripts/catalog-index.mjs --check
+      - name: Generate offline assets and revision
+        run: node scripts/offline-assets.mjs
       - name: Install schema checker
         run: npm ci --ignore-scripts
       - name: Check JSON Schemas and catalog exports
         run: npm run check:schemas
       - name: Run tests
         run: node --test tests/*.test.mjs
+      - name: Package GitHub Pages site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
