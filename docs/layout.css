@@ -176,7 +176,10 @@
   #landing { width: min(86vw, 360px); text-align: center; gap: clamp(12px, 2dvh, 18px) }
   .menu { display: grid; gap: inherit; align-self: center }
   .menu button { font-size: 1.25rem; padding: clamp(9px, 1.6dvh, 16px) }
-  #install { font-size: 1rem; padding: 10px }
+  #install:not([hidden]) {
+    display: flex; align-items: center; gap: 8px; justify-self: center;
+    font-size: .95rem; padding: 10px 17px; margin-top: 6px;
+  }
   .identity { display: grid; justify-items: center; gap: 10px }
   .identity p { font-size: clamp(1rem, 5vw, 1.3rem); line-height: 1.2 }
   #landing .logo { font-size: clamp(3rem, min(22vw, 12dvh), 6rem); margin: 0 }
