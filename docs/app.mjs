@@ -1008,7 +1008,7 @@ updateResume();
 $('#resume').onclick = resumeGame;
 $('#new').onclick = () => newGame();
 $('#catalogs').onclick = openLibrary;
-$('#landing button:last-child').onclick = showRules;
+$('#instructions').onclick = showRules;
 const page = new URL(location.href);
 const shared = page.searchParams.getAll('catalog');
 if (shared.length) {

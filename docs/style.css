@@ -186,6 +186,10 @@
 
   /* Home and setup */
   .menu button { border-width: 3px; border-radius: calc(1.5 * var(--radius)) }
+  #install {
+    background: none; border: 0; box-shadow: none; color: var(--text);
+    text-decoration: underline; text-underline-offset: .2em;
+  }
   .identity p { font-weight: 800; font-family: var(--font-display); letter-spacing: -.025em }
   .steps { border-bottom: 1px solid var(--line) }
   .steps button:disabled { cursor: default }
