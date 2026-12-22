@@ -10,8 +10,11 @@ const ajv = new Ajv({ strict: true, strictRequired: false, allErrors: true });
 const schemas = {};
 for (const [kind, version] of Object.entries(versions)) {
   const file = `${kind}.v${version}.schema.json`;
-  ajv.addSchema(read(new URL(`../docs/schemas/${file}`, import.meta.url)), file);
-  schemas[kind] = file;
+  const schema = read(new URL(`../docs/schemas/${file}`, import.meta.url));
+  if (schema.$id !== `https://dumb9.xabi.dev/schemas/${file}`)
+    throw Error(`${file}: expected its public URL as $id`);
+  ajv.addSchema(schema);
+  schemas[kind] = schema.$id;
 }
 
 function check(kind, data, path) {

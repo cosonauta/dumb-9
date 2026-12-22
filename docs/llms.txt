@@ -4,4 +4,12 @@
 
 ## Documentation
 
-- [Full guide](https://dumb9.xabi.dev/docs.md): Game rules and how to author and publish JSON and JSONL catalogs.
+- [Game guide](https://dumb9.xabi.dev/docs.md): Rules, connecting repositories and importing editions.
+- [Create questions](https://dumb9.xabi.dev/create-questions.md): Start here to plan, write, verify and deliver original trivia cards.
+- [Catalog reference](https://dumb9.xabi.dev/catalogs.md): JSON and JSONL formats, examples, validation and publishing.
+
+## JSON Schemas (Draft 2020-12)
+
+- [Language edition](https://dumb9.xabi.dev/schemas/catalog.v1.schema.json)
+- [Repository manifest](https://dumb9.xabi.dev/schemas/repository.v1.schema.json)
+- [Shared metadata](https://dumb9.xabi.dev/schemas/metadata.v1.schema.json)

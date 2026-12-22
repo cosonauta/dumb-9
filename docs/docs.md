@@ -1,5 +1,9 @@
 # Dumb-9: rules and question catalogs
 
+- [Play a game](#quick-start) or [import questions](#load-and-import-catalogs).
+- [Create questions](https://dumb9.xabi.dev/create-questions.md) with an AI agent or by hand.
+- [Catalog reference](https://dumb9.xabi.dev/catalogs.md): JSON, JSONL, schemas and publishing.
+
 ## Quick start
 
 Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Players → Options → Summary → Start game**.
@@ -80,8 +84,8 @@ clears the game and scores after confirmation, without deleting catalogs.
 
 ## Generic / General
 
-The built-in tutorial has 16 cards each in [English](catalogs/generic/en.json)
-and [Spanish](catalogs/generic/es.json). It covers all seven categories, with
+The built-in tutorial has 16 cards each in [English](https://dumb9.xabi.dev/catalogs/generic/en.json)
+and [Spanish](https://dumb9.xabi.dev/catalogs/generic/es.json). It covers all seven categories, with
 short and long text, numbers, colored swatches, SVG illustrations and symbols,
 [animal photos](#animal-photo-credits) in WebP format and choices with two, three or five answers. Use **Catalogs → First card**
 to preview a particular example and start with it. For the longest text on
@@ -134,179 +138,17 @@ repositories are skipped, even if disabled. If one fails, the others are still
 processed. Dumb-9 clears the `catalog` parameters from the address bar so a
 reload won't repeat the request. Share the original link.
 
-### Publish a catalog repository
-
-No application code or build step is required. For a working example, copy
-the [manifest](catalogs/index.json) and the [English](catalogs/generic/en.json)
-and [Spanish](catalogs/generic/es.json) editions, keeping this layout:
-
-```text
-index.json
-generic/
-  en.json
-  es.json
-```
-
-Give the repository a distinct name. A minimal `index.json` for those files is:
-
-```json
-{
-  "schemaVersion": 1,
-  "name": "Family trivia",
-  "catalogs": [
-    {
-      "slug": "generic",
-      "languages": {
-        "en": { "name": "Generic", "count": 16 },
-        "es": { "name": "General", "count": 16 }
-      },
-      "tags": { "en": ["Science"], "es": ["Ciencia"] }
-    }
-  ]
-}
-```
-
-Add a descriptor per catalog. The slug is the default folder name (1–80 lowercase
-letters, digits or hyphens, starting with a letter or digit). Each language
-key is the canonical tag used in the default filename and `metadata.language`.
-The localized name and count must match the edition's `metadata.name` and
-number of questions. Use the [JSON format](#json-format) below, with `question`
-and `items[].option`. Do not repeat the language on individual questions.
-`tags` and `icon` are optional. Question IDs are scoped to the repository,
-catalog and language during play. The browser assigns each external catalog
-a unique 12-character prefix, retained across refreshes and used only locally.
-Different publishers can reuse the same IDs without overwriting each other's
-questions. Exports retain the original question IDs.
-
-Alternatively, list folder names, e.g.
-`{"schemaVersion":1,"name":"Family trivia","catalogs":["generic","music"]}`. Each folder then
-needs a `metadata.json` containing `"schemaVersion": 1`, its **languages** map and optional `tags`
-and `icon` as above. This requires an extra metadata request per catalog.
-The bundled project's generator derives `languages` from edition files and
-embeds the descriptors directly in `index.json`.
-
-Limits: 1–500 catalogs per repository, 1 MiB for the manifest, 16 KiB per
-separate descriptor and 5 MiB / 5,000 questions per edition. All files must
-be UTF-8 JSON readable without signing in. Only register repositories you
-trust; each host sees requests for files it serves.
-
-### Share a collection with one unlisted link
-
-Host a manifest like this at an unpredictable HTTPS address and share just
-that address. Each edition can point to an existing question file on any
-HTTPS host that allows cross-origin requests (CORS).
-
-```json
-{
-  "schemaVersion": 1,
-  "name": "Birthday party",
-  "catalogs": [
-    {
-      "slug": "friends",
-      "languages": {
-        "en": { "name": "Friends", "count": 12, "url": "./party-en.json" },
-        "es": { "name": "Amigos", "count": 10, "url": "https://cdn.example.org/events/amigos.json" }
-      }
-    }
-  ]
-}
-```
-
-Relative paths start beside the file declaring `url` (the manifest or a
-separate `metadata.json`). Omit `url` to use `<slug>/<language>.json` beside
-the manifest. Links cannot contain credentials, query strings or fragments.
-Keep the manifest address and slug stable when moving files; players can
-then select **Refresh** to pick up the new links.
-
-Unlisted links are shareable, not access controls. Use unpredictable paths
-for the question files too. Anyone with a link can copy the content, and
-removing a hosted file does not erase downloaded copies.
-
-### Single-file JSONL repositories
-
-To share the manifest and questions together, publish a UTF-8 file with a URL
-ending in `.jsonl`, such as `https://example.org/unlisted/party.jsonl`.
-Paste that URL into **Catalogs → Catalog repositories**. The app downloads
-the whole bundle on add or refresh. The same unlisted-link caveats apply.
-
-1. **First line:** write a regular repository manifest. For each edition
-   included in the file, set `"url": "self"` directly in its language entry.
-2. **Following lines:** write one complete edition per line, in any order.
-   Add a top-level `slug` matching its catalog. Keep the edition's usual
-   `metadata` and `questions`. Each `self` needs exactly one matching
-   `slug` and `metadata.language`; the name and question count must agree.
-3. Use `"schemaVersion": 1` on every line. Each line must be a complete
-   JSON object, without blank lines. A final newline is fine.
-
-For example, run this from the project root with `jq` to create a playable
-three-line bundle from the tutorial manifest and its two language files:
-
-```sh
-{
-  jq -c '(.catalogs[].languages[].url) = "self"' docs/catalogs/index.json
-  jq -c '. + {slug: "generic"}' docs/catalogs/generic/en.json docs/catalogs/generic/es.json
-} > party.jsonl
-```
-
-You can mix embedded editions with links or default paths in the same
-manifest. Only include lines for `self` editions. Use `./self` to link to a
-file literally named `self`. Regular JSON manifests and separate
-`metadata.json` files cannot declare embedded editions.
-
-Limits: 20 MiB per bundle, 1 MiB for the first line and 5 MiB per edition.
-The app validates all embedded questions before replacing a saved bundle.
-If validation fails, the previous version remains available.
-
-### Hosting options
-
-- **GitHub:** put `index.json` at the root of the default branch and paste
-  the repository URL. For a subdirectory or specific branch, use the raw
-  manifest URL, e.g. `https://raw.githubusercontent.com/owner/repo/main/trivia/index.json`.
-- **GitHub Pages or another static host:** use the HTTPS manifest URL or a
-  folder URL ending in `/`. Cross-origin downloads require CORS for every file.
-- **S3:** allow public reads of just the published files and use the HTTPS
-  object URL, e.g. `https://example-bucket.s3.us-east-1.amazonaws.com/trivia/index.json`.
-  A bucket CORS rule for public trivia files can look like this:
-
-```json
-[
-  { "AllowedOrigins": ["*"], "AllowedMethods": ["GET"] }
-]
-```
-
-CORS does not grant object access. Private repositories, credentials and
-signed query strings are not supported. If adding a repository fails, check
-that the URL returns raw JSON rather than an HTML page, and that both the
-manifest and edition URLs permit cross-origin GET requests.
-
 ### Generate a catalog with an AI agent
 
-Give the agent this guide and the topic, languages and number of questions
-you want. For example:
+Give an agent that can read URLs the [authoring guide](https://dumb9.xabi.dev/create-questions.md) and a short brief.
+One card means **one shared question with ten options**, not ten cards.
+For example:
 
 ```text
-Prepare a Dumb-9 catalog repository called "Quiz night" with a catalog
-about astronomy. Follow the repository and JSON formats in the supplied
-guide. Produce index.json, astronomy/en.json and astronomy/es.json.
-Use the v1 repository and catalog JSON Schemas. Set schemaVersion to the
-integer 1 at the top level of every file.
-
-Write 12 original cards in each language. Use localized names and search
-tags in the manifest, and match the edition names and question counts
-exactly. Each edition needs metadata.name and metadata.language.
-
-Give each card a type, a fresh ULID generated in code, one shared question
-and ten distinct options with answers. Keep questions, options and answers
-within 120, 80 and 40 characters respectively. Use no secondary clues.
-Check the facts and flag anything uncertain for review. Validate the JSON,
-IDs, counts and lengths before returning the files. If using images, follow
-"Preparing compact image cards" and report the final bytes per edition.
+Follow https://dumb9.xabi.dev/create-questions.md to create a Dumb-9 repository called
+“Quiz night”. Write 12 original astronomy cards for casual players in
+English and Spanish. Return the playable files and a summary of your checks.
 ```
-
-Review the answers and upload the files to your public repository with
-`index.json` at its root. Add the URL under **Catalogs → Catalog repositories**.
-Use **First card** to preview the questions in both views. For later edits,
-keep existing IDs, update the manifest counts and select **Refresh**.
 
 ## Load and import catalogs
 
@@ -336,297 +178,13 @@ To merge questions into a bundled or previously saved local catalog:
 
 1. Open **Catalogs**, select the destination and expand **Import questions into this catalog**.
 2. Prepare a UTF-8 JSON file with one `metadata` object and a nonempty `questions`
-   array. See the [English](catalogs/generic/en.json) or [Spanish](catalogs/generic/es.json) examples.
+   array. See the [English](https://dumb9.xabi.dev/catalogs/generic/en.json) or [Spanish](https://dumb9.xabi.dev/catalogs/generic/es.json) examples.
 3. Choose the file under **Import questions**. Check the counts and select
    **Confirm import**. Select **Import as copies** before confirming to assign
    fresh IDs to every card, e.g. when copying the tutorial into another catalog.
 4. Choose the catalog language and **Play**. To correct a card later,
    **Export JSON**, edit the card, and import back into the same catalog
    with its ID unchanged and copies unchecked. Omitted questions stay in place.
-
-### Complete example
-
-Save this catalog as `animals.json`. It uses the English mammals card ID from Generic,
-so choose **Import as copies** to add it to another catalog. For multiple cards,
-add more objects inside `questions`, separated by commas.
-
-```json
-{
-  "schemaVersion": 1,
-  "metadata": {
-    "name": "Animals",
-    "language": "en",
-    "type": "truth",
-    "origin": "Dumb-9 Tutorial"
-  },
-  "questions": [
-    {
-      "id": "01MA7HRHDQM0XY2ZHBMT9XCAE5",
-      "question": "Which of these animals are mammals?",
-      "items": [
-        {"option": "Dolphin", "answer": true},
-        {"option": "Shark", "answer": false},
-        {"option": "Bat", "answer": true},
-        {"option": "Penguin", "answer": false},
-        {"option": "Turtle", "answer": false},
-        {"option": "Otter", "answer": true},
-        {"option": "Whale", "answer": true},
-        {"option": "Frog", "answer": false},
-        {"option": "Ostrich", "answer": false},
-        {"option": "Tiger", "answer": true}
-      ]
-    }
-  ]
-}
-```
-
-## JSON format
-
-### Versions and JSON Schemas
-
-Put `"schemaVersion": 1` at the root of each new document, outside `metadata`.
-It identifies the format, not a content revision. Editing questions, counts
-or tags does not change it. Each format has its own integer version; only a
-breaking change to that format needs a new version.
-
-| Document | JSON Schema (Draft 2020-12) |
-|---|---|
-| Repository `index.json` | [repository.v1.schema.json](schemas/repository.v1.schema.json) |
-| Shared `metadata.json` | [metadata.v1.schema.json](schemas/metadata.v1.schema.json) |
-| Question edition such as `en.json` | [catalog.v1.schema.json](schemas/catalog.v1.schema.json) |
-
-For editor validation, download the schemas into the same directory. The
-repository schema references the metadata schema by relative path. You can
-add an optional `"$schema": "../schemas/catalog.v1.schema.json"` beside
-`schemaVersion` in an edition, adjusting the path to your directory layout.
-Dumb-9 reads `schemaVersion` and does not fetch editor schema URLs.
-
-Inline catalog descriptions inside `index.json` follow the repository schema.
-Separate metadata files need their own version. A `languages` map is required
-for remote folder discovery, but optional when generating the bundled index.
-
-Older unversioned documents remain readable. Unsupported explicit versions
-are rejected. Exports of single-language editions use v1. Older data that
-requires the legacy format is backed up without a version rather than truncated.
-
-To check the schemas with the Dumb-9 developer tools, run `npm ci --ignore-scripts`
-once, then `npm run check:schemas`. To check your own files, for example:
-
-```sh
-npm run check:schemas -- path/to/index.json path/to/astronomy/en.json
-```
-
-The checker uses filenames to distinguish manifests and shared metadata from
-editions. It also checks edition exports. Schema checks cover structure;
-the game validator checks rules such as unique IDs, inherited types, SVG
-safety, exact choice answers and ranks.
-
-### Shared catalog details (optional)
-
-Put [metadata.json](catalogs/generic/metadata.json) beside `en.json`, `es.json`
-and any other editions. It describes the whole bundled catalog. The index
-generator includes these details so browsing needs no per-catalog requests.
-
-```json
-{
-  "schemaVersion": 1,
-  "icon": {
-    "alt": "Trivia",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"14\" fill=\"#ff782f\"/></svg>"
-  },
-  "tags": {
-    "en": ["Science", "Geography"],
-    "es": ["Ciencia", "Geografía"]
-  }
-}
-```
-
-For bundled catalogs, fields other than `schemaVersion` are optional.
-Use a self-contained SVG (at most 2,048 characters)
-and alt text. Each tag list belongs to an existing edition and may contain
-up to 12 distinct tags of 1–32 characters. Only the tutorial catalog should
-set `"tutorial": true`. Regenerate the index after editing this file.
-Imports and exports use the individual language files, not `metadata.json`.
-
-### Catalog metadata
-
-`metadata.name` is the catalog name (1–60 characters). Importing merges
-questions into the selected catalog and keeps its name. Set shared fields
-once in `metadata`. A field on a question overrides the catalog value for
-that question only, except for the language, which applies to the whole file.
-
-- `language`: one canonical language tag such as `en`, `es` or `pt-BR`.
-  For bundled decks use `catalogs/<slug>/<language>.json`. Use the same
-  folder for all editions, with a localized name in each file.
-- `type`: the question category below. Each question needs a language and
-  category, either inherited or specified directly.
-- `optionType` and `answerType`: default to `text`, except that `truth`
-  answers default to `boolean` and `number` answers to `number`.
-- `origin` (optional): a source, author or URL (1–500 characters), shown after
-  the round. Write it in the edition's language.
-  A question can override this with its own source text.
-
-Older multilingual files, arrays and files using `prompt` and `clue` still import. Exports keep the
-old format for cards that exceed the new limits. When mixing catalogs, differing values
-stay with their questions. Updates replace whole questions, so include
-any source information you want to keep.
-
-### Questions
-
-- `id`: unique uppercase [ULID](https://github.com/ulid/spec) of 26
-  characters. Give every translation a different ID. **Import as copies** also requires valid,
-  distinct IDs in the file, then replaces them with fresh ones.
-- `question`: one shared question of 1–120 characters in the center.
-- `items`: exactly ten pairs. Each `option` must be distinct and make sense
-  with the question alone. No second clue or short label is needed.
-- `optionType` describes the ten visible options. `answerType` describes the
-  values under the caps. Keep text short: the wheel fits up to five lines per
-  option and four per answer. Tap a revealed answer to enlarge it.
-
-From the repository root, run `node scripts/validate-catalogs.mjs animals.json`
-to check a draft. Omit the path to check all bundled files together. This
-checks format, sizes, IDs and scoring constraints. Preview the wheel to check
-readability and review the facts separately.
-
-### Option and answer formats
-
-| Value type | JSON value | Rendering |
-|---|---|---|
-| `text` (alias `string`) | `"Lisbon"` | 1–80 characters for options, 1–40 for answers. |
-| `number` | `42` | A finite JSON number, including zero. |
-| `boolean` | `false` | Answers on `truth` cards only. Shown as ✓ or ✕. |
-| `svg-image` | Object with `svg` and `alt` | A self-contained image with an accessible description. |
-| `image` | Object with `mime`, `data` and `alt` | An embedded WebP, PNG or JPEG. |
-
-For example, one item with `optionType: "text"` and `answerType: "svg-image"`:
-
-```json
-{
-  "option": "Ruby",
-  "answer": {
-    "alt": "Red",
-    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"50\" fill=\"#d62539\"/></svg>"
-  }
-}
-```
-
-Provide a `viewBox`, SVG namespace and `alt` (1–100 characters). Use simple
-shapes (`rect`, `circle`, `ellipse`, `line`, `polygon`, `polyline`, `path`, `g`),
-with presentation attributes like `fill`. No scripts, event handlers, styles,
-links, entities or external files. Maximum 12,000 characters per SVG. For image
-clues, describe what is visible without giving away the answer. See
-[Generic](catalogs/generic/en.json) for examples in both directions. Use **First
-card** to try a specific card rather than shuffling.
-
-### Embedded photos and raster illustrations
-
-Set `optionType` or `answerType` to `image` for all ten values on that side
-of a card. For example, one item in an open question asking players to name
-each color (`optionType: "image"`, `answerType: "text"`):
-
-```json
-{
-  "option": {
-    "mime": "image/webp",
-    "data": "UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoIAAgAAUAmJaACdLoB+AADsAD+8ut//NgVzXPv9//S4P0uD9Lg/9KQAAA=",
-    "alt": "Solid color swatch"
-  },
-  "answer": "Red"
-}
-```
-
-Use `image/webp` (recommended), `image/png` or `image/jpeg`. Encode the
-file as standard padded Base64 with no whitespace, URL or `data:` prefix.
-Use a descriptive `alt` of 1–100 characters without giving away the answer.
-Changing only the description does not make two options distinct.
-For circular crops, use transparent WebP or PNG. Each file must be at most
-128 KiB before encoding and no more than
-1024 pixels on either side. Use still images. The browser checks that the
-files decode when you import them or add a new edition.
-
-All images travel with the JSON, including exports and JSONL editions.
-Base64 adds about a third to the file size. The combined encoded image data
-for one card (both sides) may use up to 1 MiB, within the 5 MiB edition limit.
-
-#### Preparing compact image cards
-
-The app downloads a whole language edition when players open it. **Budget
-for the deck, not just one picture.** Aim for **5–8 KiB per photo before
-Base64** (about 67–107 KiB for ten embedded photos). These are targets,
-not validation limits. For a large deck, subtract the text and JSON size
-from 5 MiB, leave room for edits, then multiply the remainder by ¾ and
-divide by the number of images, counting options and answers. For example,
-40 ten-photo cards sharing 4 MiB of Base64 have about 7.7 KiB per photo.
-
-1. **Choose a clear subject.** Use `svg-image` for simple flags, icons and
-   diagrams. For photos, prefer one recognizable subject, a quiet background
-   and good contrast. Avoid captions or watermarks that give away the answer.
-   Check reuse terms on the source page and record credits and edits, as in
-   the [tutorial](#animal-photo-credits).
-2. **Crop before resizing.** Keep originals or lossless masters outside the
-   published edition. For printed cards, take one straight-on close-up per
-   card, correct perspective and remove surrounding text. Number crops
-   `01`–`10` clockwise from the top, independent of answers or ranks.
-   Preserve transparent edges. Lift shadows only where needed to see the clue.
-3. **Encode a playable copy.** Start at **192 px on the long side** without
-   upscaling. Use lossy WebP with lossless alpha, stripping metadata. Try
-   quality **75–80** for photos or **87** for small, detailed printed crops.
-   Regenerate from the master each time. If over budget, try a tighter crop,
-   a simpler source or 160 px. Increase quality or resolution selectively
-   when important detail is lost. For example, with ImageMagick:
-
-   ```sh
-   magick master.png -auto-orient -resize '192x192>' -strip \
-     -define webp:alpha-quality=100 -quality 75 playable.webp
-   ```
-
-4. **Inspect and measure.** Compare all ten thumbnails with their answers,
-   then check the wheel, mobile list and enlarged view. Embed only playable
-   copies. Measure the final UTF-8 JSON, including Base64 and formatting
-   (`wc -c en.json es.json`), and run the catalog validator. Each language
-   and each repeated image costs bytes again. If a deck still exceeds the
-   budget, split it into smaller catalogs rather than making clues unreadable.
-
-For comparison, the tutorial's ten animal photos went from 315 KiB of
-Base64 at 320 px and quality 84 to 93 KiB at 192 px and quality 75.
-In a separate set of 70 printed crops, quality 87 WebP used about 355 KB
-before Base64 versus 1.80 MB for lossless masters. Content and encoders
-affect the result; compare actual sizes and visible details.
-
-### Question categories
-
-`type` describes the game mechanic, independent of how values are
-displayed. Use `boolean` answers only for `truth` cards. For example, a `color`
-card can reveal a written name (`text`) or a swatch (`svg-image`).
-
-| Type | Answer example | How to play |
-|---|---|---|
-| `truth` | `true` or `false` | Say yes or no. Either can score if it matches the answer. |
-| `choice` | `"Reptile"` | Say one of the options shown above the board. |
-| `number` | `1969` | Say the exact number or date. |
-| `order` | `3` | Guess one rank. Use 1 through 10 once each. |
-| `period` | `"1980s"` | Name the decade or century. |
-| `color` | `"Red and white"` | Say the color or combination. |
-| `open` | `"Lisbon"` | Give a word, name or phrase. |
-
-### Choice cards
-
-Set `type` to `"choice"` and use the default `text` answer format.
-Put `choices` next to `question`, outside `metadata`. For example:
-
-```json
-"choices": ["Mammal", "Reptile", "Neither"]
-```
-
-Provide 2–5 distinct choices of 1–40 characters each. Choices that
-differ only in capitalization or surrounding spaces count as duplicates.
-Each of the ten answers must match an option exactly, including capitalization.
-Options can repeat across clues: both Dolphin and Bat have the answer `"Mammal"`.
-
-The choices stay with the question in wheel and list views. Use spoken or
-on-screen answers as selected in **Game options**. Select **Generic** or **General**
-and pick **Choice** under **First card**. See the animal, breed and continent cards in
-[English](catalogs/generic/en.json) or [Spanish](catalogs/generic/es.json).
 
 ## Import limits and troubleshooting
 
@@ -660,3 +218,37 @@ public domain or [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 1. [Bison](<https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg>) — Jack Dykinga (Public domain).
 1. [Otter](<https://commons.wikimedia.org/wiki/File:Northern_River_Otter_on_Seedskadee_NWR_(22802102984).jpg>) — USFWS Mountain-Prairie (Public domain).
 1. [Puma](<https://commons.wikimedia.org/wiki/File:Mountain_Lion_in_Glacier_National_Park.jpg>) — National Park Service (Public domain).
+
+## Catalog reference links
+
+These sections now live in the [catalog reference](https://dumb9.xabi.dev/catalogs.md).
+
+### [Publish a catalog repository](https://dumb9.xabi.dev/catalogs.md#publish-a-catalog-repository)
+
+### [Share a collection with one unlisted link](https://dumb9.xabi.dev/catalogs.md#share-a-collection-with-one-unlisted-link)
+
+### [Single-file JSONL repositories](https://dumb9.xabi.dev/catalogs.md#single-file-jsonl-repositories)
+
+### [Hosting options](https://dumb9.xabi.dev/catalogs.md#hosting-options)
+
+### [Complete example](https://dumb9.xabi.dev/catalogs.md#complete-example)
+
+## [JSON format](https://dumb9.xabi.dev/catalogs.md#json-format)
+
+### [Versions and JSON Schemas](https://dumb9.xabi.dev/catalogs.md#versions-and-json-schemas)
+
+### [Shared catalog details (optional)](https://dumb9.xabi.dev/catalogs.md#shared-catalog-details-optional)
+
+### [Catalog metadata](https://dumb9.xabi.dev/catalogs.md#catalog-metadata)
+
+### [Questions](https://dumb9.xabi.dev/catalogs.md#questions)
+
+### [Option and answer formats](https://dumb9.xabi.dev/catalogs.md#option-and-answer-formats)
+
+### [Embedded photos and raster illustrations](https://dumb9.xabi.dev/catalogs.md#embedded-photos-and-raster-illustrations)
+
+#### [Preparing compact image cards](https://dumb9.xabi.dev/catalogs.md#preparing-compact-image-cards)
+
+### [Question categories](https://dumb9.xabi.dev/catalogs.md#question-categories)
+
+### [Choice cards](https://dumb9.xabi.dev/catalogs.md#choice-cards)

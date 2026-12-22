@@ -759,7 +759,7 @@ function repositories(message = '') {
   const status = el('p', 'result', message);
   status.setAttribute('role', 'status');
   const guide = el('a', '', 'How to publish a catalog repository');
-  guide.href = './docs.md#catalog-repositories';
+  guide.href = './catalogs.md#publish-a-catalog-repository';
   guide.target = '_blank';
   guide.rel = 'noopener';
   const form = el('form', 'panel', field('Public GitHub repository or HTTPS JSON / JSONL URL', url),

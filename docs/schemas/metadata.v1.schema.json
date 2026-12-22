@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dumb9.xabi.dev/schemas/metadata.v1.schema.json",
   "title": "Dumb-9 catalog metadata v1",
   "description": "Shared catalog details. For a repository listing only folder names, include languages. The bundled index generator derives languages from the edition files.",
   "type": "object",
