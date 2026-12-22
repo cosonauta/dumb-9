@@ -1,0 +1,23 @@
+/* Original palette. Replace this file to use the derived colors in style.css. */
+:root {
+  --on-text: white;
+  --on-text-muted: #eee;
+  --muted: #413e49;
+  --caption: #383442;
+  --subtle: #ebe9df;
+  --hover: #0001;
+  --accent-hover: #172580;
+  --secondary: #d9edff;
+  --secondary-hover: #bfdeff;
+  --selection: #eef0ff;
+  --focus: #0064da;
+  --link: LinkText;
+  --disabled: #646763;
+  --switch-off: #696876;
+  --backdrop: #121b22aa;
+  --notice: #923005;
+  --wheel-rim: #fff2ae;
+  --choices: #185b70;
+  --score: #ffffff70;
+  --last: #e5e3d9;
+}

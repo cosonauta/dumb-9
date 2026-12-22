@@ -8,6 +8,8 @@
   <link rel="help" type="text/markdown" href="./docs.md" title="Dumb-9 rules and catalog authoring guide (JSON, JSONL)">
   <link rel="icon" href="./cap.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./layout.css">
+  <link rel="stylesheet" href="./theme.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body class="landing">
@@ -15,7 +17,7 @@
     <strong class="logo">Dumb-9</strong>
     <nav>
       <button id="home">Home</button>
-      <button id="library">Catalogs</button>
+      <button id="library" aria-current="page">Catalogs</button>
       <button id="help">How to play</button>
     </nav>
   </header>
@@ -38,7 +40,7 @@
         <h1 class="logo">Dumb-9</h1>
         <p>Ten answers. We miscounted.</p>
         <div class="emblem" aria-hidden="true">
-          <img src="./cap.svg" width="170" height="148" alt="">
+          <svg viewBox="0 0 170 148"><use href="./cap.svg#cap"/></svg>
           <svg viewBox="0 0 320 260" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
             <path d="M50 50 26 37M67 31 54 5M35 72 11 72M276 187 302 195M264 207 282 229"/>
           </svg>
