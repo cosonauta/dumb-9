@@ -1,4 +1,8 @@
 @layer game {
+  [x-cloak] { display: none !important }
+  .game-screen, .answer-inline[open], .guess .panel { display: contents }
+  .ui-language { justify-self: center; display: flex; align-items: center; gap: 8px }
+  .ui-language select { width: auto; padding: 6px }
   /* Geometry, text fitting and responsive layouts. */
   * { box-sizing: border-box }
   body { margin: auto; width: min(94%, 1140px); padding-bottom: 3rem }
@@ -118,7 +122,7 @@
 
   /* Catalogs and dialogs */
   .catalog-browser { container-type: inline-size }
-  .catalog-browser:only-child { grid-column: 1/-1 }
+  .catalog-browser:only-child, .catalog-browser.wide { grid-column: 1/-1 }
   .catalog-heading, .catalog-filters, .catalog-pages {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
@@ -133,7 +137,7 @@
   .catalog-details > .link { justify-self: start }
   @container (min-width: 46rem) {
     .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-    .catalog-grid .entry:only-child { grid-column: 1/-1 }
+    .catalog-grid .entry:only-of-type { grid-column: 1/-1 }
   }
   .entry { justify-content: space-between; text-align: left }
   .entry b { font-size: .78rem; text-align: right; flex-shrink: 0; max-width: 35% }

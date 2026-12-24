@@ -14,36 +14,30 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./layout.css">
   <link rel="stylesheet" href="./theme.css">
-  <script type="module" src="./install.mjs"></script>
   <script type="module" src="./app.mjs"></script>
 </head>
-<body class="landing">
+<body x-data="app" x-cloak :class="[screen, {focus: focusMode}]" :inert="busy"
+      @fullscreenchange.document="fullscreen = !!document.fullscreenElement"
+      x-effect="$store.locale.updateDocument()">
   <header>
     <strong class="logo">Dumb-9</strong>
     <nav>
-      <button id="home">Home</button>
-      <button id="library" aria-current="page">Catalogs</button>
-      <button id="help">How to play</button>
+      <button id="home" @click="go('landing')" x-text="t('home')"></button>
+      <button id="library" :aria-current="screen === 'library' ? 'page' : null" @click="openLibrary()" x-text="t('catalogs')"></button>
+      <button id="help" @click="$refs.rules.showModal()" x-text="t('help')"></button>
     </nav>
   </header>
-  <p id="notice" role="status"></p>
-  <div id="tools">
-    <strong class="logo">Dumb-9</strong>
-    <button id="skip" class="secondary" hidden>Skip card</button>
-    <select id="view" class="secondary" aria-label="Board layout">
-      <option value="auto">Auto</option>
-      <option value="grid">Grid</option>
-      <option value="rows">List</option>
-      <option value="wheel">Wheel</option>
-    </select>
-    <button id="fullscreen" class="secondary"></button>
-    <button id="pause" class="secondary" aria-label="Pause" title="Pause">Ⅱ</button>
+  <p x-show="storageFailed" x-text="t('storageFailed')"></p>
+  <p id="notice" role="status" x-text="notice"></p>
+  <div x-show="sharing" role="status">
+    <span x-text="t('addingShared')"></span>
+    <button class="secondary" @click="location.reload()" x-text="t('skipRemaining')"></button>
   </div>
-  <main>
-    <section class="panel" id="landing" inert>
+  <main x-show="page === 'landing'" :inert="sharing">
+    <section class="panel" id="landing">
       <div class="identity">
         <h1 class="logo">Dumb-9</h1>
-        <p>Ten answers. We miscounted.</p>
+        <p x-text="t('tagline')"></p>
         <div class="emblem" aria-hidden="true">
           <svg viewBox="0 0 170 148"><use href="./cap.svg#cap"/></svg>
           <svg viewBox="0 0 320 260" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
@@ -52,51 +46,410 @@
         </div>
       </div>
       <div class="menu">
-        <button id="resume" class="primary" hidden>Resume game</button>
-        <button id="new" class="primary">New game</button>
-        <button id="catalogs">Catalogs</button>
-        <button id="instructions">How to play</button>
+        <button id="resume" class="primary" x-show="savedRound" @click="resume()" x-text="t('resumeRound',{n:savedRound})"></button>
+        <button id="new" :class="{primary: !savedRound}" @click="newGame()" x-text="t('new')"></button>
+        <button id="catalogs" @click="openLibrary()" x-text="t('catalogs')"></button>
+        <button id="instructions" @click="$refs.rules.showModal()" x-text="t('help')"></button>
         <button id="install" hidden>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>
           </svg>
-          Install Dumb-9
+          <span x-text="t('install')"></span>
         </button>
+        <label class="ui-language">
+          <span class="caption" x-text="t('appLanguage')"></span>
+          <select @change="$store.locale.choose($event.target.value)">
+            <template x-for="tag in $store.locale.supported" :key="tag">
+              <option :value="tag" :lang="tag" :selected="tag === $store.locale.language" x-text="$store.locale.nativeName(tag)"></option>
+            </template>
+          </select>
+        </label>
       </div>
     </section>
   </main>
+
+  <template x-if="page === 'wizard'">
+    <main x-data="wizard" x-effect="matches = search(query)">
+      <div class="steps">
+        <template x-for="(key,i) in steps">
+          <button :disabled="i >= step" :aria-current="i === step ? 'step' : null"
+                  :aria-label="`${i+1}. ${t(key)}`" @click="setup(i)">
+            <b x-text="i < step ? '✓' : i+1"></b> <span x-text="t(key)"></span>
+          </button>
+        </template>
+      </div>
+      <section class="panel" x-show="step === 0">
+        <h1 x-text="t('chooseLanguage')"></h1>
+        <template x-for="tag in languages()" :key="tag">
+          <button class="deck language" :lang="tag" :aria-pressed="questionLanguage === tag"
+                  @click="chooseLanguage(tag)" x-text="$store.locale.nativeName(tag)"></button>
+        </template>
+      </section>
+      <section class="panel picker" x-show="step === 1">
+        <div class="row">
+          <h1 x-text="t('pick')"></h1>
+          <div class="caption" x-text="languageName"></div>
+          <button class="link" :disabled="!total" @click="mix = []; opener = ''" x-text="t('clear')"></button>
+        </div>
+        <input type="search" x-model="query" :placeholder="t('search')" :aria-label="t('search')">
+        <div class="decks">
+          <template x-for="entry in matches" :key="entry.id">
+            <button class="deck" @click="toggle(entry.id)" :aria-pressed="mix.includes(entry.id)">
+              <template x-if="entry.icon"><img class="illustration" :src="imageURL(entry.icon)" :alt="entry.icon.alt"></template>
+              <span>
+                <span :lang="entry.tag" x-text="entry.name"></span>
+                <small x-text="t('questions',{n:counts.get(entry.id)[entry.tag]})"></small>
+              </span>
+            </button>
+          </template>
+          <span x-show="!matches.length" x-text="t('noMatches')"></span>
+        </div>
+      </section>
+      <section class="panel" x-show="step === 2">
+        <h1 x-text="t('who')"></h1>
+        <p x-text="t('orderHelp')"></p>
+        <template x-for="(player,i) in names">
+          <div class="player">
+            <span class="dot" :class="'p'+i"></span>
+            <input maxlength="28" x-model="names[i]" :placeholder="t('player',{n:i+1})" :aria-label="t('player',{n:i+1})">
+            <button x-show="names.length > 2" @click="names.splice(i,1)" :aria-label="t('removePlayer',{n:i+1})">×</button>
+          </div>
+        </template>
+        <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
+      </section>
+      <section class="panel" x-show="step === 3">
+        <h1 x-text="t('gameOptions')"></h1>
+        <div class="caption" x-text="t('target')"></div>
+        <div class="row">
+          <template x-for="n in [15,30]">
+            <button class="deck" :aria-pressed="target === n" @click="target = n">
+              <span x-text="t('pts',{n})"></span><small x-text="t(n === 15 ? 'quick' : 'standard')"></small>
+            </button>
+          </template>
+        </div>
+        <fieldset class="radio-group">
+          <legend class="caption" x-text="t('answerMode')"></legend>
+          <div class="row">
+            <label><input type="radio" name="answerMode" value="spoken" x-model="answerMode"><span x-text="t('spoken')"></span></label>
+            <label><input type="radio" name="answerMode" value="screen" x-model="answerMode"><span x-text="t('screen')"></span></label>
+          </div>
+        </fieldset>
+        <p class="option-note" x-text="t('answerHelp')"></p>
+        <fieldset class="radio-group">
+          <legend class="caption" x-text="t('truthRule')"></legend>
+          <div class="row">
+            <label><input type="radio" name="truthRule" value="both" x-model="truthRule"><span x-text="t('both')"></span></label>
+            <label><input type="radio" name="truthRule" value="true" x-model="truthRule"><span x-text="t('true')"></span></label>
+          </div>
+        </fieldset>
+        <p class="option-note" x-text="t('truthHelp')"></p>
+        <label class="reveal-setting">
+          <span x-text="t('revealSetting')"></span>
+          <input type="checkbox" role="switch" x-model="revealRemaining">
+        </label>
+      </section>
+      <section class="panel" x-show="step === 4">
+        <h1 x-text="t('gameSummary')"></h1>
+        <template x-for="([label,value],i) in summary">
+          <div class="row">
+            <div class="summary-item">
+              <div class="caption" x-text="label"></div><b x-text="value"></b>
+              <p x-show="i === 1 && opener" x-text="t('firstPrompt',{prompt:firstPrompt})"></p>
+            </div>
+            <button class="link" :aria-label="t('editName',{name:label})" @click="setup(i)" x-text="t('edit')"></button>
+          </div>
+        </template>
+      </section>
+      <footer>
+        <button class="secondary" @click="step ? setup(step-1) : go('landing')" x-text="step ? '← '+t('back') : t('cancel')"></button>
+        <template x-if="step === 1">
+          <b class="total" role="status">
+            <span x-text="t('questions',{n:total})"></span>
+            <small x-text="t('catalogCount',{n:mix.length})"></small>
+          </b>
+        </template>
+        <button class="primary" :disabled="step === 1 && !total" @click="step === 4 ? begin() : setup(step+1)"
+                x-text="t(steps[step+1] || 'start')+' →'"></button>
+      </footer>
+    </main>
+  </template>
+
+  <template x-if="page === 'playing'">
+    <div class="game-screen" x-data="match">
+      <div id="tools">
+        <strong class="logo">Dumb-9</strong>
+        <button id="skip" class="secondary" :hidden="!canSkip" @click="skipCard()" x-text="t('skipCard')"></button>
+        <select id="view" class="secondary" :aria-label="t('layout')" x-model="layout">
+          <template x-for="key in ['auto','grid','rows','wheelLayout']">
+            <option :value="key === 'wheelLayout' ? 'wheel' : key" x-text="t(key)"></option>
+          </template>
+        </select>
+        <button id="fullscreen" class="secondary" @click="toggleFullscreen()" :title="fullLabel" :aria-label="fullLabel"
+                x-text="fullscreen || focusMode ? '↙' : '⛶'"></button>
+        <button id="pause" class="secondary" :title="t('pause')" :aria-label="t('pause')" @click="$refs.paused.showModal()">Ⅱ</button>
+      </div>
+    <main>
+      <div class="board" x-effect="board($el)"></div>
+      <section class="panel match" aria-live="polite">
+        <div class="caption" x-show="layout === 'wheel'">
+          <b x-text="caption"></b><span x-text="left"></span>
+        </div>
+        <details class="score-key" x-show="playing">
+          <summary>
+            <template x-for="key in ['active','passed','out']">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="scoreSymbols[key]"/></svg>
+                <span x-text="t('key_'+key)"></span>
+              </span>
+            </template>
+          </summary>
+          <p class="last" x-show="last && !item" x-text="last"></p>
+          <p x-text="t('scoreHelp')"></p>
+        </details>
+        <div class="scores">
+          <template x-for="(player,i) in game.players">
+            <div class="player score" :class="{current:playing && game.turn === i}">
+              <span class="dot" :class="'p'+i"></span><b x-text="player.name"></b>
+              <strong x-text="player.score"></strong>
+              <span class="status" :class="playing ? player.status : 'scored'" role="img"
+                    :title="status(player)" :aria-label="status(player)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="scoreSymbols[playing ? player.status : 'scored']"/></svg>
+                <span x-text="playing && player.status === 'out' ? t('key_out') : '+'+player.held"></span>
+              </span>
+            </div>
+          </template>
+        </div>
+        <div class="turn">
+          <h1 x-text="heading"></h1>
+          <p x-show="!item" x-text="hint"></p>
+        </div>
+        <template x-if="item">
+          <dialog :class="focused ? 'question-screen' : 'answer-inline'" aria-labelledby="active-question"
+                  @cancel.prevent="if (!pending || guessing) select(null)">
+          <div class="caption" x-show="focused" x-text="heading"></div>
+          <div class="answer" :class="{guess: guessing}">
+            <template x-if="focused">
+              <div class="active-question" :lang="questionLanguage">
+                <h2 id="active-question" x-text="card.prompt"></h2>
+                <div class="choices" x-show="type === 'choice' && mode === 'spoken'" x-text="card.choices?.join(' · ')"></div>
+                <span class="cap" x-text="String(index+1).padStart(2,'0')"></span>
+                <strong>
+                  <template x-if="typeof item.clue === 'object'">
+                    <img class="illustration" :class="{raster:!item.clue.svg}" :src="imageURL(item.clue)" :alt="item.clue.alt">
+                  </template>
+                  <span x-show="typeof item.clue !== 'object'" x-text="(item.label ? item.label+': ' : '') + describeValue(item.clue)"></span>
+                </strong>
+              </div>
+            </template>
+            <p x-show="!focused" :id="focused ? null : 'active-question'" :lang="questionLanguage" x-text="`${index+1}. ${item.label ?? describeValue(item.clue)}`"></p>
+            <template x-if="guessing">
+              <div class="panel">
+                <template x-for="choice in choices">
+                  <button class="secondary" :lang="questionLanguage" @click="score(index, choice === item.answer)" x-text="describeValue(choice)"></button>
+                </template>
+                <button class="link" @click="select(null)" x-text="t('cancel')"></button>
+              </div>
+            </template>
+            <template x-if="!guessing">
+              <h2 :lang="questionLanguage" :class="{illustrated:typeof item.answer === 'object'}">
+                <template x-if="typeof item.answer === 'object'">
+                  <img class="illustration" :class="{raster:!item.answer.svg}" :src="imageURL(item.answer)" :alt="item.answer.alt">
+                </template>
+                <span x-text="describeValue(item.answer)"></span>
+              </h2>
+            </template>
+            <template x-if="pending && !guessing">
+              <div class="row">
+                <button class="secondary" @click="score(index,false)" x-text="t('incorrect')"></button>
+                <button class="primary" @click="score(index,true)" x-text="t('correct')"></button>
+              </div>
+            </template>
+            <button class="secondary" x-show="focused && !pending" @click="select(null)" x-text="t('back')"></button>
+          </div>
+          </dialog>
+        </template>
+        <p class="last" x-show="!playing && last && !item" x-text="last"></p>
+        <button class="primary" x-show="playing && !pending" @click="passTurn()" x-text="current.held ? t('keep',{n:current.held}) : t('pass')"></button>
+        <button class="primary" x-show="game.phase === 'summary'" @click="advance()" x-text="t('next')"></button>
+        <button class="primary" x-show="finished" @click="newGame()" x-text="t('new')"></button>
+        <button class="link" x-show="finished" @click="go('landing')" x-text="t('home')"></button>
+        <small class="origin" x-show="!playing && card.metadata.origin" x-text="t('origin',{name:card.metadata.origin})"></small>
+      </section>
+    </main>
+    </div>
+  </template>
+  <template x-if="page === 'library'">
+    <main x-data="library" x-effect="filterMatches()">
+      <section class="panel catalog-browser" :class="{wide:!catalog}">
+        <div class="catalog-heading">
+          <h1 x-text="t('catalogs')"></h1>
+          <button class="secondary" @click="go('repositories')" x-text="t('repositories')"></button>
+        </div>
+        <div class="catalog-filters">
+          <label class="field">
+            <span class="caption" x-text="t('searchLabel')"></span>
+            <input type="search" x-model="query" :placeholder="t('search')">
+          </label>
+          <label class="field" x-show="languages().length > 1">
+            <span class="caption" x-text="t('preferred')"></span>
+            <select @change="filter($event.target.value)">
+              <template x-for="tag in languages()" :key="tag">
+                <option :value="tag" :selected="tag === browsingLanguage" x-text="$store.locale.languageName(tag)"></option>
+              </template>
+            </select>
+          </label>
+        </div>
+        <nav class="catalog-pages" :aria-label="t('pages')" :hidden="matches.length <= pageSize">
+          <button class="link" :disabled="!offset" @click="move(-1)" x-text="t('previous')"></button>
+          <b x-text="range"></b>
+          <button class="link" :disabled="offset+pageSize >= matches.length" @click="move(1)" x-text="t('nextPage')"></button>
+        </nav>
+        <section class="panel catalog-grid" x-ref="grid">
+          <template x-for="entry in results" :key="entry.id">
+            <button class="entry" :aria-current="catalog === entry.id ? 'true' : null" @click="selectCatalog(entry.id,entry.tag)">
+              <span class="catalog-label" :lang="entry.tag">
+                <template x-if="entry.icon"><img class="illustration" :src="imageURL(entry.icon)" :alt="entry.icon.alt"></template>
+                <span x-text="entry.name"></span>
+                <small x-show="entry.tags.length" x-text="entry.tags.join(' · ')"></small>
+              </span>
+              <b x-text="entry.label || t('empty')"></b>
+            </button>
+          </template>
+          <span x-show="!matches.length" x-text="t('noMatches')"></span>
+        </section>
+        <nav class="catalog-pages" :aria-label="t('pages')" :hidden="matches.length <= pageSize">
+          <button class="link" :disabled="!offset" @click="move(-1)" x-text="t('previous')"></button>
+          <b x-text="range"></b>
+          <button class="link" :disabled="offset+pageSize >= matches.length" @click="move(1)" x-text="t('nextPage')"></button>
+        </nav>
+      </section>
+      <section class="panel catalog-details" x-show="catalog">
+        <button class="link" @click="backToCatalogs()" x-text="t('allCatalogs')"></button>
+        <p class="result" role="status" x-text="status"></p>
+        <template x-if="catalog">
+          <div class="panel">
+            <div class="caption" x-text="t(external ? 'external' : 'manage')"></div>
+            <h2 :lang="questionLanguage" x-text="title"></h2>
+            <label class="field" x-show="editions.length">
+              <span class="caption" x-text="t('catalogLanguage')"></span>
+              <select @change="selectCatalog(catalog,$event.target.value)">
+                <template x-for="tag in editions" :key="tag">
+                  <option :value="tag" :selected="tag === questionLanguage" x-text="$store.locale.languageName(tag)"></option>
+                </template>
+              </select>
+            </label>
+            <button class="secondary" x-show="needsLoad" @click="selectCatalog(catalog,questionLanguage)" x-text="t('retry')"></button>
+            <template x-if="pool.length && !needsLoad">
+              <div class="panel">
+                <p x-text="languageName+' · '+pool.length"></p>
+                <label class="field">
+                  <span class="caption" x-text="t('first')"></span>
+                  <select x-model="first">
+                    <option value="" x-text="t('shuffle')"></option>
+                    <template x-for="q in pool" :key="cardKey(q)">
+                      <option :value="cardKey(q)" x-text="cardLabel(q)"></option>
+                    </template>
+                  </select>
+                </label>
+                <template x-if="first">
+                  <div>
+                    <div class="board preview-board" x-effect="board($el)"></div>
+                    <button class="link" @click="listMode = !listMode" x-text="viewLabel"></button>
+                  </div>
+                </template>
+                <div class="row">
+                  <button class="primary" @click="newGame(catalog,first)" x-text="t('play')"></button>
+                  <button class="secondary" @click="download()" x-text="t('export')"></button>
+                </div>
+              </div>
+            </template>
+            <template x-if="!external && !needsLoad">
+              <details>
+                <summary x-text="t('importInto')"></summary>
+                <div class="panel">
+                  <label class="field">
+                    <span class="caption" x-text="t('import')"></span>
+                    <input type="file" accept=".json,application/json" x-ref="file" @change="check()">
+                  </label>
+                  <label><input type="checkbox" x-model="copies" @change="check()"> <span x-text="t('copies')"></span></label>
+                  <div class="preview" role="status">
+                    <p x-text="preview"></p>
+                    <button class="primary" x-show="ready" @click="saveImport()" x-text="t('confirmImport')"></button>
+                  </div>
+                  <p x-text="t('importHelp')"></p>
+                </div>
+              </details>
+            </template>
+          </div>
+        </template>
+      </section>
+    </main>
+  </template>
+  <template x-if="page === 'repositories'">
+    <main x-data="repositories">
+      <section class="panel">
+        <button class="link" @click="openLibrary()" x-text="'← '+t('catalogs')"></button>
+        <h1 x-text="t('repositories')"></h1>
+        <p x-text="t('repoHelp')"></p>
+        <form class="panel" @submit.prevent="change('add')">
+          <label class="field">
+            <span class="caption" x-text="t('repoURL')"></span>
+            <input type="url" x-model="url" placeholder="https://github.com/owner/repository">
+          </label>
+          <button class="primary" x-text="t('addRepo')"></button>
+          <p class="result" role="status" x-ref="status" x-text="status"></p>
+          <a href="./catalogs.md#publish-a-catalog-repository" target="_blank" rel="noopener" x-text="t('publish')"></a>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="caption" x-text="t('savedHere')"></div>
+        <p x-show="!repos.length" x-text="t('noRepos')"></p>
+        <template x-for="repo in repos" :key="repo.url">
+          <section class="repository">
+            <h2 x-text="repo.name"></h2>
+            <div class="caption" x-text="t('catalogCount',{n:repo.catalogs.length})+' · '+t(repo.enabled?'enabled':'disabled')"></div>
+            <small x-text="origin(repo.url)"></small>
+            <div class="row repo-actions">
+              <button class="secondary" @click="change('refresh',repo.url)" x-text="t('refresh')"></button>
+              <button @click="change(repo.enabled?'disable':'enable',repo.url)" x-text="t(repo.enabled?'disable':'enable')"></button>
+              <button @click="change('remove',repo.url)" x-text="t('remove')"></button>
+            </div>
+          </section>
+        </template>
+      </section>
+    </main>
+  </template>
+
   <dialog id="install-guide" aria-labelledby="install-title">
-    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-    <h2 id="install-title">Install Dumb-9</h2>
-    <p id="install-steps"></p>
-    <p>Launch the installed app online once. For extra repositories, open each language you want to play offline.</p>
-    <p id="offline-status" role="status">Downloading bundled catalogs for offline play…</p>
+    <form method="dialog"><button class="close" :aria-label="t('close')">×</button></form>
+    <h2 id="install-title" x-text="t('install')"></h2>
+    <p id="install-steps" x-text="t(offline.steps)"></p>
+    <p x-text="t('installHelp')"></p>
+    <p id="offline-status" role="status" x-text="t(offline.status)"></p>
   </dialog>
-  <dialog id="paused" aria-labelledby="paused-title">
-    <h2 id="paused-title" tabindex="-1" autofocus>Game paused</h2>
+  <dialog id="paused" x-ref="paused" aria-labelledby="paused-title">
+    <h2 id="paused-title" tabindex="-1" autofocus x-text="t('paused')"></h2>
     <form method="dialog" class="panel">
-      <button class="primary">Resume game</button>
-      <button type="button" id="rules-link">How to play</button>
-      <button type="button" id="restart">New game</button>
-      <button type="button" id="exit">Exit to home</button>
-      <button type="button" id="reset">Reset game</button>
+      <button class="primary" x-text="t('resume')"></button>
+      <button type="button" id="rules-link" @click="$refs.rules.showModal()" x-text="t('help')"></button>
+      <button type="button" id="restart" @click="newGame()" x-text="t('new')"></button>
+      <button type="button" id="exit" @click="go('landing')" x-text="t('exit')"></button>
+      <button type="button" id="reset" x-show="!finished" @click="reset()" x-text="t('reset')"></button>
     </form>
   </dialog>
-  <dialog id="rules">
-    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
-    <h2>How to play</h2>
-    <p>Share one screen. Seat 2–4 players or teams clockwise, youngest first. Read the center question aloud.</p>
+  <dialog id="rules" x-ref="rules">
+    <form method="dialog"><button class="close" :aria-label="t('close')">×</button></form>
+    <h2 x-text="t('help')"></h2>
+    <p x-text="t('rulesIntro')"></p>
     <ol>
-      <li><b>Answer once or pass.</b> Say your answer, then tap a cap and mark your guess. With <b>Choose on screen</b>, tap a cap first on choice and true/false cards, then choose an answer for automatic scoring.</li>
-      <li><b>True/false:</b> Yes and no can both be correct. In <b>True only</b>, each tap means yes and scores immediately. Pass when you think no true options remain.</li>
-      <li><b>Correct</b> earns one point at risk. <b>Incorrect</b> loses all your points for this card and puts you out until the next round. Either way, play moves clockwise to the next active player.</li>
-      <li><b>Pass</b> to keep this card’s points and sit out until the next round. The last active player may keep answering or pass.</li>
-      <li><b>Skip card</b> to restart the round with a different card. Only points from earlier rounds carry over.</li>
+      <template x-for="n in 5">
+        <li><b x-text="t('ruleTitle'+n)"></b> <span x-text="t('rule'+n)"></span></li>
+      </template>
     </ol>
-    <p>Score the round after ten reveals or when everyone has passed or missed. Unplayed answers stay hidden unless you enable <b>Reveal remaining answers</b> in Game options. The next player clockwise from the previous starter starts the new round.</p>
-    <p>Once anyone reaches 30 points (15 for a short game), the highest total wins. Tied leaders share the win.</p>
-    <a href="./docs.md" target="_blank" rel="noopener">Full rules and catalog guides</a>
+    <p x-text="t('rulesRound')"></p>
+    <p x-text="t('rulesWin')"></p>
+    <a href="./docs.md" target="_blank" rel="noopener" x-text="t('guide')"></a>
   </dialog>
 </body>
 </html>

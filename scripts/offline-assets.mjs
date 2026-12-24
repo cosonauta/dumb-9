@@ -6,6 +6,9 @@ const docs = new URL('../docs/', import.meta.url);
 const output = new URL('offline-assets.js', docs);
 const assets = [
   ...(await readdir(docs)).filter(name => /\.(html|css|mjs|png|svg|webmanifest)$/.test(name)),
+  ...(await readdir(new URL('ui/', docs))).filter(name => name.endsWith('.mjs')).map(name => `ui/${name}`),
+  ...(await readdir(new URL('locales/', docs))).filter(name => name.endsWith('.mjs')).map(name => `locales/${name}`),
+  'vendor/alpine-3.17.6.esm.min.mjs',
   'docs.md', 'catalogs.md', 'create-questions.md',
   'vendor/fuse.js/fuse.min.mjs', 'catalogs/index.json', 'catalogs/owners.mjs',
   ...manifest.catalogs.flatMap(({ slug, languages }) =>
