@@ -90,7 +90,7 @@
         <div class="row">
           <h1 x-text="t('pick')"></h1>
           <div class="caption" x-text="languageName"></div>
-          <button class="link" :disabled="!total" @click="mix = []; opener = ''" x-text="t('clear')"></button>
+          <button class="link" :disabled="!total" @click="mix = []" x-text="t('clear')"></button>
         </div>
         <input type="search" x-model="query" :placeholder="t('search')" :aria-label="t('search')">
         <div class="decks">
@@ -155,7 +155,6 @@
           <div class="row">
             <div class="summary-item">
               <div class="caption" x-text="label"></div><b x-text="value"></b>
-              <p x-show="i === 1 && opener" x-text="t('firstPrompt',{prompt:firstPrompt})"></p>
             </div>
             <button class="link" :aria-label="t('editName',{name:label})" @click="setup(i)" x-text="t('edit')"></button>
           </div>
@@ -343,25 +342,27 @@
             <template x-if="pool.length && !needsLoad">
               <div class="panel">
                 <p x-text="languageName+' · '+pool.length"></p>
-                <label class="field">
-                  <span class="caption" x-text="t('first')"></span>
-                  <select x-model="first">
-                    <option value="" x-text="t('shuffle')"></option>
-                    <template x-for="q in pool" :key="cardKey(q)">
-                      <option :value="cardKey(q)" x-text="cardLabel(q)"></option>
-                    </template>
-                  </select>
-                </label>
-                <template x-if="first">
-                  <div>
-                    <div class="board preview-board" x-effect="board($el)"></div>
-                    <button class="link" @click="listMode = !listMode" x-text="viewLabel"></button>
-                  </div>
-                </template>
                 <div class="row">
-                  <button class="primary" @click="newGame(catalog,first)" x-text="t('play')"></button>
+                  <button class="primary" @click="newGame(catalog)" x-text="t('play')"></button>
                   <button class="secondary" @click="download()" x-text="t('export')"></button>
                 </div>
+                <details>
+                  <summary x-text="t('previewCards')"></summary>
+                  <div class="panel">
+                    <select x-model="previewKey" :aria-label="t('previewCards')">
+                      <option value="" x-text="t('chooseCard')"></option>
+                      <template x-for="q in pool" :key="cardKey(q)">
+                        <option :value="cardKey(q)" x-text="cardLabel(q)"></option>
+                      </template>
+                    </select>
+                    <template x-if="previewKey">
+                      <div>
+                        <div class="board preview-board" x-effect="board($el)"></div>
+                        <button class="link" @click="listMode = !listMode" x-text="viewLabel"></button>
+                      </div>
+                    </template>
+                  </div>
+                </details>
               </div>
             </template>
             <template x-if="!external && !needsLoad">

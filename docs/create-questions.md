@@ -310,7 +310,7 @@ Save the edition as `time/en.json`. Generate new IDs for your own cards.
    required, follow the destination's build instructions using its own manifest. Verify
    the bundled edition names and counts.
 
-In a disposable Dumb-9 library use **First card** or import the edition. Preview long
+In a disposable Dumb-9 library, import the edition if needed and open **Preview cards**. Check long
 content and visual clues with answers hidden and revealed in wheel and mobile list.
 Confirm paired sectors, readability, accepted labels and that no image or alt text gives
 away its reveal. If dependencies or preview are unavailable, report the exact missing

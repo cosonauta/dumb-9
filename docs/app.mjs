@@ -44,7 +44,7 @@ Alpine.data('match', () => match(db, t, session));
 Alpine.data('app', () => ({
   t, storageFailed, notice, busy: false, page: 'landing', focusMode: false, fullscreen: false,
   savedRound: saved?.game.round, listMode: matchMedia('(max-width: 800px)').matches,
-  questionLanguage: '', initialCatalog: '', opener: '', finished: false, sharing: false, offline,
+  questionLanguage: '', initialCatalog: '', finished: false, sharing: false, offline,
   async init() {
     const url = new URL(location.href);
     const shared = url.searchParams.getAll('catalog');
@@ -77,9 +77,8 @@ Alpine.data('app', () => ({
     this.questionLanguage = preferred(languages(db.counts()));
     this.go('library');
   },
-  newGame(id = '', opener = '') {
+  newGame(id = '') {
     this.initialCatalog = id;
-    this.opener = opener;
     if (!id) this.questionLanguage = preferred(languages(db.counts()));
     this.go('wizard');
   },

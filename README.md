@@ -70,7 +70,7 @@ published as a standalone repository. `owners.mjs` is only used by this app.
 ## Bundled catalogs
 
 Generic / General is the bundled tutorial and UI reference deck. Test both
-views with **Catalogs → First card**, including the long history and science
+views with **Catalogs → Generic → Preview cards**, including the long history and science
 cards. Use catalog repositories for additional question sets. Tests
 generate additional imports with `tests/fixtures/catalogs.mjs`.
 

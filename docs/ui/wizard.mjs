@@ -22,14 +22,12 @@ export function wizard(db, t) {
     chooseLanguage(tag) {
       if (this.questionLanguage === tag) return;
       this.questionLanguage = tag;
-      this.opener = '';
       this.mix = this.mix.filter(id => this.counts.get(id)?.[tag]);
       this.indexCatalogs();
     },
     toggle(id) {
       if (this.mix.includes(id)) this.mix.splice(this.mix.indexOf(id), 1);
       else this.mix.push(id);
-      this.opener = '';
     },
     catalogName(id) { return catalogTitle(db, id, this.questionLanguage); },
     get total() { return this.mix.reduce((sum, id) => sum + this.counts.get(id)[this.questionLanguage], 0); },
@@ -47,7 +45,6 @@ export function wizard(db, t) {
           t(this.revealRemaining ? 'revealAll' : 'hideUnplayed')].join(' · ')],
       ];
     },
-    get firstPrompt() { return db.records.get(this.opener)?.card.prompt; },
     async begin() {
       if (this.savedRound && !confirm(t('replace'))) return;
       this.busy = true;
@@ -57,7 +54,7 @@ export function wizard(db, t) {
         await Promise.all(catalogs.map(id => db.load(id, language)));
         if (!db.cards(...catalogs).some(q => q.metadata.language === language)) throw Error(t('noQuestions'));
         this.startMatch({
-          game: start(this.players, this.target), catalogs, language, opener: this.opener,
+          game: start(this.players, this.target), catalogs, language,
           answerMode: this.answerMode, truthRule: this.truthRule, revealRemaining: this.revealRemaining,
         });
       } catch (error) {
