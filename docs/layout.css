@@ -150,7 +150,15 @@
   .repo-actions button { padding: 10px }
   details p, dialog p, dialog li, .preview p { margin: 12px 0 }
   dialog { max-width: min(92vw,480px); padding: 26px; overflow-wrap: anywhere }
-  html:has(.question-screen[open]) { overflow: hidden }
+  html:has(.question-screen[open], .card-preview[open]) { overflow: hidden }
+  .card-preview[open] {
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px;
+    width: min(96vw, 960px); height: 96dvh; max-width: none; max-height: none; padding: 12px;
+  }
+  .card-preview button { flex: none; min-width: 44px; min-height: 44px }
+  .preview-board { overflow: auto }
+  .preview-board:has(.wheel) { container-type: size; display: grid; place-items: center }
+  .preview-board .wheel { container-type: inline-size; width: min(98%, 96cqh); margin: 0 }
   .question-screen {
     width: 100%; max-width: none; height: 100dvh; max-height: none; padding: clamp(12px, 4vw, 24px);
     text-align: center; overscroll-behavior: contain;
@@ -167,6 +175,7 @@
   .question-screen .illustrated { flex-direction: column }
   .question-screen .answer .illustration { width: min(40vw, 20dvh); height: min(40vw, 20dvh) }
   .question-screen .answer .raster { width: min(64vw, 30dvh, 360px); height: min(64vw, 30dvh, 360px) }
+  .question-screen.inspect .answer { width: min(100%, 900px) }
   .question-screen.inspect .answer .raster { width: min(75vw, 52dvh, 460px); height: min(75vw, 52dvh, 460px); align-self: center }
   dialog .close { float: right; font-size: 1.6rem; padding: 0 10px }
   #paused { width: min(92vw, 360px); text-align: center }
@@ -340,6 +349,62 @@
     .answer h2 { font-size: 1.3rem; max-width: 46vw }
     .answer .row { grid-column: 1/-1 }
     .answer .illustration { width: 36px; height: 36px }
+  }
+  @media (min-width: 720px) {
+    .library, .wizard { max-width: none }
+    .library { padding-bottom: env(safe-area-inset-bottom) }
+    .library main:has(.catalog-browser) {
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      padding: 20px 0; gap: 24px;
+    }
+    .catalog-details { grid-row: auto }
+    .catalog-browser.wide .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .catalog-browser:not(.wide) .catalog-label small { display: none }
+    .catalog-grid .entry { padding: 9px 12px }
+    .catalog-label small { margin-bottom: 0 }
+    .preview-board .tiles .slot { padding-block: 5px }
+  }
+  @media (min-width: 720px) and (max-width: 959px) {
+    .picker .decks { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  }
+  @media (min-width: 720px) and (max-height: 720px) {
+    .library header { padding-block: 8px }
+    .library main:has(.catalog-browser) { padding-block: 10px }
+    .catalog-browser, .catalog-grid { gap: 8px }
+    .catalog-grid .entry { padding-block: 7px }
+  }
+  @media (min-width: 600px) and (max-height: 820px) {
+    .wizard main { gap: 10px }
+    .wizard .panel { gap: 10px }
+    .wizard :is(.steps, footer) { padding-block: 8px }
+    .wizard .row .deck { padding-block: 10px }
+  }
+  /* Use the space below the wheel for scores on portrait tablets. */
+  @media (min-width: 801px) and (orientation: portrait) {
+    .playing main:has(.wheel) {
+      grid-template-columns: 100%; grid-template-rows: minmax(0, 1fr) auto;
+      .board { container-type: size; place-self: stretch; width: auto; display: grid; place-items: center }
+      .wheel { container-type: inline-size; width: min(100%, 96cqh); margin: 0 }
+      .match { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; max-height: 37dvh }
+      .match > :not(.turn, button) { grid-column: 1/-1 }
+      .scores { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    }
+  }
+  /* Budget ten rows for List, keeping revealed answers alongside their clues. */
+  @media (min-width: 600px) and (min-height: 521px) {
+    .playing main:has(.tiles.rows) .center {
+      padding-block: 10px;
+      h2 { font-size: clamp(1.25rem, min(2.6vw, 3.2dvh), 3rem) }
+    }
+    .playing .tiles.rows {
+      container-type: size; gap: clamp(3px, 2dvh - 10px, 6px);
+      .slot { padding-block: 2px; min-height: 44px }
+      .slot:has(.exposed) { grid-template-columns: auto minmax(0, 1fr) fit-content(38%) }
+      .slot .exposed { grid-column: 3; text-align: right }
+      .cap:is(:first-child, .yes, .no) { width: min(2.6em, 7cqh); height: min(2.6em, 7cqh) }
+      .clue .illustration { width: clamp(32px, 7cqh, 3.25em); height: clamp(32px, 7cqh, 3.25em) }
+      .clue .raster { width: clamp(52px, 12cqh, 6em) }
+    }
   }
   @media (max-height: 520px) {
     .playing { --space: 5px; padding-bottom: 8px }
