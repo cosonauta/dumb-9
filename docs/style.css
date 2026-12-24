@@ -167,8 +167,17 @@
   .tiles .exposed:not(.yes, .no) { background: none; color: var(--answer); border: none; border-radius: 0; box-shadow: none }
   .tiles .exposed .illustration { border-radius: 0 }
   .tiles .swatch img { border-radius: 50% }
-  .tiles .hit .cap:first-child { box-shadow: 0 .55cqw var(--hit) }
-  .tiles .miss .cap:first-child { box-shadow: 0 .55cqw var(--miss) }
+  /* Keep the raised edge inside the scrollable board. */
+  .playing .tiles .slot:enabled:not(.pending, :has(.exposed)) {
+    box-shadow: inset 0 0 0 2px var(--text), inset 0 -5px var(--text);
+  }
+  .playing .tiles .slot:enabled:not(.pending, :has(.exposed)):hover { background: var(--selection) }
+  .playing .tiles .slot:has(.exposed) { background: var(--subtle); color: var(--muted) }
+  .tiles .slot:has(.exposed) .cap:first-child {
+    background: none; border: 2px solid; box-shadow: none; color: var(--muted);
+  }
+  .tiles .slot.hit .cap:first-child { color: var(--hit) }
+  .tiles .slot.miss .cap:first-child { color: var(--miss) }
 
   /* Catalogs and dialogs */
   .catalog-label small { font-weight: 450 }
