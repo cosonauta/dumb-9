@@ -7,9 +7,8 @@
 ## Quick start
 
 Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Players → Options → Summary → Start game**.
-For a guided first round, open **Catalogs** from Home, select the mammals
-question under **First card**, then choose **Play** and finish setup.
-Say whether an animal is a mammal, then tap its cap. “Yes” for Dolphin and
+The first card is random. For example, on the mammals card, say whether
+an animal is a mammal, then tap its cap. “Yes” for Dolphin and
 “No” for Penguin both earn a point. Choose **Correct** if your guess matched
 the answer, or **Incorrect** if it didn't. Hand the screen to the next active
 player after each pick. Tap a used clue to check it again.
@@ -22,9 +21,8 @@ Choose a language and tap one or more catalogs to shuffle them together.
 Remove any selection with **×**. Enter players or teams in clockwise order,
 youngest first, then choose your game options. Review the summary and use
 **Edit** to make changes before pressing **Start game**. New games start with fresh settings.
-For a specific opener, use **Catalogs → First card → Play** instead.
-Each round shows the source
-catalog. Switching languages keeps compatible decks in your mix and drops
+Every question in the mix has the same chance of coming up first.
+Each round shows the source catalog. Switching languages keeps compatible decks in your mix and drops
 the others. Mixing does not merge saved files.
 
 1. Read the center question. All ten options are visible at once.
@@ -70,7 +68,7 @@ clues; on wider screens they sit alongside them.
 
 Play to **30 points** by default or **15 points** for a short game. The game
 ends when anyone reaches the target after a round is scored. The app reshuffles
-when the catalog runs out.
+only after every card in the mix has been drawn, including skipped cards.
 
 Highest total wins. Tied leaders share the win. Finishing clears the saved game.
 
@@ -87,8 +85,8 @@ clears the game and scores after confirmation, without deleting catalogs.
 The built-in tutorial has 16 cards each in [English](https://dumb9.xabi.dev/catalogs/generic/en.json)
 and [Spanish](https://dumb9.xabi.dev/catalogs/generic/es.json). It covers all seven categories, with
 short and long text, numbers, colored swatches, SVG illustrations and symbols,
-[animal photos](#animal-photo-credits) in WebP format and choices with two, three or five answers. Use **Catalogs → First card**
-to preview a particular example and start with it. For the longest text on
+[animal photos](#animal-photo-credits) in WebP format and choices with two, three or five answers. Use **Catalogs → Generic → Preview cards**
+to inspect examples without changing the order of play. For the longest text on
 small screens, use **List view**.
 
 The question border indicates its category: brown for true/false, yellow for

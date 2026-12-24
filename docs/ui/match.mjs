@@ -23,7 +23,7 @@ export async function restore(db, snapshot, t) {
 }
 
 export function match(db, t, session) {
-  const { catalogs, language, answerMode, truthRule, opener, revealRemaining = false } = session;
+  const { catalogs, language, answerMode, truthRule, revealRemaining = false } = session;
   let deck = session.deck ?? [];
   const describeValue = value => describe(value, language);
   return {
@@ -44,10 +44,11 @@ export function match(db, t, session) {
           const j = Math.floor(Math.random() * (i + 1));
           [deck[i], deck[j]] = [deck[j], deck[i]];
         }
-        if (deck.length > 1 && this.card && cardKey(deck.at(-1)) === cardKey(this.card)) deck.unshift(deck.pop());
-        if (!this.card && opener) {
-          const i = deck.findIndex(q => cardKey(q) === opener);
-          if (i >= 0) deck.push(...deck.splice(i, 1));
+        // Avoid a repeat across shuffles without always putting that card last.
+        const top = deck.length - 1;
+        if (top > 0 && this.card && cardKey(deck[top]) === cardKey(this.card)) {
+          const i = Math.floor(Math.random() * top);
+          [deck[top], deck[i]] = [deck[i], deck[top]];
         }
       }
       this.card = deck.pop();

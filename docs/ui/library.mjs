@@ -8,7 +8,7 @@ export function library(db, t) {
   let previousQuery = '';
   return {
     ...catalogPicker(db, false),
-    catalog: null, pool: [], first: '', status: '', preview: '', ready: false, copies: false,
+    catalog: null, pool: [], previewKey: '', status: '', preview: '', ready: false, copies: false,
     browsingLanguage: '', offset: 0, pageSize: 12,
     init() {
       this.browsingLanguage = this.questionLanguage;
@@ -47,13 +47,13 @@ export function library(db, t) {
     cardKey,
     cardLabel(q) { return `${t(q.metadata.type)} · ${q.prompt}`; },
     board(node) {
-      if (this.first) renderBoard(node, db.records.get(this.first).card, { layout: this.listMode ? 'grid' : 'wheel', t });
+      if (this.previewKey) renderBoard(node, db.records.get(this.previewKey).card, { layout: this.listMode ? 'grid' : 'wheel', t });
     },
     update(id, tag) {
       revision++;
       this.catalog = id;
       this.questionLanguage = tag;
-      this.first = this.status = this.preview = '';
+      this.previewKey = this.status = this.preview = '';
       this.copies = this.ready = false;
       if (this.$refs.file) this.$refs.file.value = '';
       this.counts = db.counts();
