@@ -1,16 +1,16 @@
-if ('serviceWorker' in navigator) {
-  const status = document.querySelector('#offline-status');
+export function install(offline) {
+  if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
     .then(registration => {
       const worker = registration.installing;
       if (worker) worker.addEventListener('statechange', () => {
         if (worker.state === 'redundant' && !registration.active)
-          status.textContent = 'Offline download failed. Reconnect and reload to try again.';
+          offline.status = 'offlineFailed';
       });
       return navigator.serviceWorker.ready;
     })
-    .then(() => { status.textContent = 'Bundled catalogs are ready offline in this browser.'; })
-    .catch(() => { status.textContent = 'Offline play is unavailable in this browser.'; });
+    .then(() => { offline.status = 'offlineReady'; })
+    .catch(() => { offline.status = 'offlineUnavailable'; });
 
   const install = document.querySelector('#install');
   const standalone = matchMedia('(display-mode: standalone)');
@@ -40,11 +40,7 @@ if ('serviceWorker' in navigator) {
     }
     const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    document.querySelector('#install-steps').textContent = appleMobile
-      ? 'Open in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add.'
-      : /Android/.test(navigator.userAgent)
-        ? 'In Chrome, open the ⋮ menu, choose Add to Home screen, then Install.'
-        : 'Look for Install in the address bar or browser menu. In Safari on Mac, choose File → Add to Dock. If installation is unavailable, try Chrome or Edge.';
+    offline.steps = appleMobile ? 'appleInstall' : /Android/.test(navigator.userAgent) ? 'androidInstall' : 'desktopInstall';
     document.querySelector('#install-guide').showModal();
   };
 }

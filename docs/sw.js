@@ -22,6 +22,8 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET' || request.cache === 'no-store') return;
   const url = new URL(request.url);
+  // SVG <use> references include the symbol fragment, but the cache holds the file.
+  url.hash = '';
   if (request.mode === 'navigate') url.search = '';
   const key = url.href === self.registration.scope ? home : url.href;
   if (!files.has(key)) return;

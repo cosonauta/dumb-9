@@ -27,6 +27,20 @@ the background and take effect after all Dumb-9 tabs and windows close.
 
 Run from the repository root. No build or package installation is required.
 
+The UI uses [Alpine.js 3.17.6](https://alpinejs.dev/) (MIT). The vendored
+module is `dist/module.esm.min.js` from the `alpinejs` npm package, renamed
+to `docs/vendor/alpine-3.17.6.esm.min.mjs`. Keep its upstream license alongside it.
+`docs/app.mjs` registers the screen components in `docs/ui/` for the templates
+in `docs/index.html`. The wheel renderer in `docs/wheel.mjs` measures the
+rendered text and positions the caps. Use `x-text` for catalog and player text.
+
+The **App language** selector on the home screen overrides the browser language
+for the interface only. Question language is chosen separately during setup.
+To translate the interface, copy `docs/locales/en.mjs` to a new language file
+and register it in `docs/i18n.mjs`. Keep named placeholders like `{name}`.
+For counts, use the language's `Intl.PluralRules` categories and include `other`.
+Run `node --test tests/i18n.test.mjs` to check the keys and placeholders.
+
 Catalog search loads the bundled [Fuse.js 7.5.0](https://www.fusejs.io/)
 (Apache-2.0) when a catalog picker opens. Tests use the same copy.
 To upgrade, copy `dist/fuse.min.mjs` and `LICENSE` from the npm package
