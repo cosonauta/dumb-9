@@ -113,7 +113,6 @@ export default {
   catalogLanguage: "Catalog language",
   retry: "Retry download",
   previewCards: "Preview cards",
-  chooseCard: "Choose a card to preview",
   play: "Play",
   export: "Export JSON",
   truth: "True or false",

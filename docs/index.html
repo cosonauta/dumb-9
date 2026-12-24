@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./theme.css">
   <script type="module" src="./app.mjs"></script>
 </head>
-<body x-data="app" x-cloak :class="[screen, {focus: focusMode}]" :inert="busy"
+<body x-data="app" x-cloak :class="focusMode ? screen + ' focus' : screen" :inert="busy"
       @fullscreenchange.document="fullscreen = !!document.fullscreenElement"
       x-effect="$store.locale.updateDocument()">
   <header>
@@ -346,23 +346,20 @@
                   <button class="primary" @click="newGame(catalog)" x-text="t('play')"></button>
                   <button class="secondary" @click="download()" x-text="t('export')"></button>
                 </div>
-                <details>
-                  <summary x-text="t('previewCards')"></summary>
-                  <div class="panel">
+                <button class="secondary" @click="previewKey ||= cardKey(pool[0]); $refs.cardPreview.showModal()"
+                        x-text="t('previewCards')"></button>
+                <dialog class="card-preview" x-ref="cardPreview" :aria-label="t('previewCards')">
+                  <form method="dialog" class="row">
                     <select x-model="previewKey" :aria-label="t('previewCards')">
-                      <option value="" x-text="t('chooseCard')"></option>
                       <template x-for="q in pool" :key="cardKey(q)">
                         <option :value="cardKey(q)" x-text="cardLabel(q)"></option>
                       </template>
                     </select>
-                    <template x-if="previewKey">
-                      <div>
-                        <div class="board preview-board" x-effect="board($el)"></div>
-                        <button class="link" @click="listMode = !listMode" x-text="viewLabel"></button>
-                      </div>
-                    </template>
-                  </div>
-                </details>
+                    <button type="button" class="secondary" @click="listMode = !listMode" x-text="viewLabel"></button>
+                    <button class="close" :aria-label="t('close')">×</button>
+                  </form>
+                  <div class="board preview-board" x-effect="board($el)"></div>
+                </dialog>
               </div>
             </template>
             <template x-if="!external && !needsLoad">
