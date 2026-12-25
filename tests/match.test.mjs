@@ -18,10 +18,22 @@ function table(session = { game: start(['A', 'B']), card, language: 'en', catalo
   const view = match(db, key => key, session);
   view.preferences = { answerMode: 'screen', truthRule: 'both' };
   view.$root = { querySelector: () => null };
-  view.$nextTick = () => {};
+  view.$nextTick = fn => setTimeout(fn, 0);
   view.store = snapshot => { view.saved = JSON.parse(JSON.stringify(snapshot)); };
   return view;
 }
+
+test('an image reveal opens the mounted answer before the browser can paint the board', async () => {
+  const view = table();
+  view.card = { ...card, metadata: { ...card.metadata, questionType: 'image' } };
+  let dialog, opened = false;
+  view.$root.querySelector = () => dialog;
+  // Simulate Alpine mounting the answer during its reactive DOM flush.
+  queueMicrotask(() => { dialog = { showModal() { opened = true; } }; });
+  view.select(0);
+  await Promise.resolve();
+  assert.equal(opened, true);
+});
 
 test('undo restores lost held points and prior result once, without replaying the answer dialog', () => {
   const view = table();
