@@ -71,7 +71,7 @@
   </main>
 
   <template x-if="page === 'wizard'">
-    <main x-data="wizard" x-effect="matches = search(query)">
+    <main x-data="wizard" x-effect="matches = search(query)" :class="{setup: step === 2}">
       <div class="steps">
         <template x-for="(key,i) in steps">
           <button :disabled="i >= step" :aria-current="i === step ? 'step' : null"
@@ -108,7 +108,10 @@
         </div>
       </section>
       <section class="panel" x-show="step === 2">
-        <h1 x-text="t('gameSetup')"></h1>
+        <div class="selection">
+          <h1 :lang="questionLanguage" x-text="selectionTitle"></h1>
+          <div class="caption" x-text="languageName+' · '+t('questions',{n:total})"></div>
+        </div>
         <p x-text="t('orderHelp')"></p>
         <template x-for="(player,i) in names">
           <div class="player">
@@ -118,8 +121,8 @@
           </div>
         </template>
         <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
-        <div class="caption" x-text="t('target')"></div>
-        <div class="row">
+        <div id="target" class="caption" x-text="t('target')"></div>
+        <div class="row" role="group" aria-labelledby="target">
           <template x-for="n in [15,30]">
             <button class="deck" :aria-pressed="target === n" @click="target = n">
               <span x-text="t('pts',{n})"></span><small x-text="t(n === 15 ? 'quick' : 'standard')"></small>

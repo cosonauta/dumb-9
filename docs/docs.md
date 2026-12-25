@@ -6,7 +6,7 @@
 
 ## Quick start
 
-Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Game setup → Start game**.
+Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Game setup → Start**.
 The first card is random. For example, on the mammals card, say whether
 an animal is a mammal, then tap its cap. “Yes” for Dolphin and
 “No” for Penguin both earn a point. Choose **Correct** if your guess matched
@@ -80,7 +80,7 @@ Highest total wins. Tied leaders share the win. Finishing clears the saved game.
 One unfinished game is saved automatically in this browser at this site address.
 After a reload or **Pause → Exit to home**, choose **Resume game** to return
 to the same turn, including any answer awaiting a decision. Starting a new
-setup keeps the save until you confirm **Start game**. **Pause → Reset game**
+setup keeps the save until you confirm **Start**. **Pause → Reset game**
 clears the game and scores after confirmation, without deleting catalogs.
 
 ## Generic / General
@@ -157,7 +157,7 @@ Search by catalog name or topic in **Catalogs** or the game wizard.
 Search tolerates typos and ignores case and accents: `geografia` matches
 `Geografía`. Each word must match somewhere in the name or tags. Changing
 the search keeps your selections. The wizard downloads the selected question
-files at **Start game**. In the library, opening a catalog loads its edition
+files at **Start**. In the library, opening a catalog loads its edition
 for preview and management.
 
 Counts are shown per language. **EN 16 · ES 16** means 16 playable questions
