@@ -48,9 +48,11 @@
       <div class="menu">
         <button id="resume" class="primary" x-show="savedRound" @click="resume()" x-text="t('resumeRound',{n:savedRound})"></button>
         <button id="new" :class="{primary: !savedRound}" @click="newGame()" x-text="t('new')"></button>
-        <button id="catalogs" @click="openLibrary()" x-text="t('catalogs')"></button>
         <button id="preferences" @click="$refs.preferences.showModal()" x-text="t('preferences')"></button>
-        <button id="instructions" @click="$refs.rules.showModal()" x-text="t('help')"></button>
+        <div class="row">
+          <button id="catalogs" @click="openLibrary()" x-text="t('catalogs')"></button>
+          <button id="instructions" @click="$refs.rules.showModal()" x-text="t('help')"></button>
+        </div>
         <button id="install" hidden>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
