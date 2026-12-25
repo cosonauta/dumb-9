@@ -1,5 +1,5 @@
 import { cardKey } from '../catalog.mjs';
-import { play, pass, nextRound, skipCard } from '../game.mjs';
+import { start, play, pass, nextRound, skipCard } from '../game.mjs';
 import { renderBoard, describe } from '../wheel.mjs';
 import { catalogTitle, imageURL } from './catalogs.mjs';
 
@@ -163,6 +163,12 @@ export function match(db, t, session) {
     },
     advance() {
       this.game = nextRound(this.game);
+      this.draw();
+    },
+    playAgain() {
+      if (!this.finished) return;
+      this.game = start(this.game.players.map(p => p.name), this.game.target);
+      deck = [];
       this.draw();
     },
   };

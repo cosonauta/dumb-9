@@ -74,6 +74,9 @@ ends when anyone reaches the target after a round is scored. The app reshuffles
 only after every card in the mix has been drawn, including skipped cards.
 
 Highest total wins. Tied leaders share the win. Finishing clears the saved game.
+Choose **Play again** to keep the players, turn order, question language,
+catalogs and target, with a freshly shuffled deck and all scores at zero.
+Choose **New game** to change the setup.
 
 ### Saving and resetting a game
 

@@ -4,6 +4,7 @@ export default {
   help: "How to play",
   tagline: "Ten answers. We miscounted.",
   new: "New game",
+  playAgain: "Play again",
   resume: "Resume game",
   resumeRound: "Resume game · Round {n} →",
   appLanguage: "App language",

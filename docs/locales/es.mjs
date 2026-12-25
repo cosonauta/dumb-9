@@ -4,6 +4,7 @@ export default {
   help: "Cómo jugar",
   tagline: "Diez respuestas. Contamos mal.",
   new: "Nueva partida",
+  playAgain: "Volver a jugar",
   resume: "Continuar partida",
   resumeRound: "Continuar · Ronda {n} →",
   appLanguage: "Idioma de la aplicación",

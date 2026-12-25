@@ -238,7 +238,8 @@
         <p class="last" x-show="!playing && last && !item" x-text="last"></p>
         <button class="primary" x-show="playing && !pending" @click="passTurn()" x-text="current.held ? t('keep',{n:current.held}) : t('pass')"></button>
         <button class="primary" x-show="game.phase === 'summary'" @click="advance()" x-text="t('next')"></button>
-        <button class="primary" x-show="finished" @click="newGame()" x-text="t('new')"></button>
+        <button class="primary" x-show="finished" @click="playAgain()" x-text="t('playAgain')"></button>
+        <button class="secondary" x-show="finished" @click="newGame()" x-text="t('new')"></button>
         <button class="link" x-show="finished" @click="go('landing')" x-text="t('home')"></button>
         <small class="origin" x-show="!playing && card.metadata.origin" x-text="t('origin',{name:card.metadata.origin})"></small>
       </section>
