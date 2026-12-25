@@ -426,6 +426,6 @@ duplicates. Each answer must match a choice exactly, including capitalization.
 Several clues can share a choice: both Dolphin and Bat have the answer `"Mammal"`.
 
 The choices stay with the question in wheel and list views. Use spoken or
-on-screen answers as selected in **Game options**. Select **Generic** or **General**
+on-screen answers as selected in **Gameplay preferences**. Select **Generic** or **General**
 and pick a **Choice** question under **Preview cards**. See the animal, breed and continent cards in
 [English](https://dumb9.xabi.dev/catalogs/generic/en.json) or [Spanish](https://dumb9.xabi.dev/catalogs/generic/es.json).
