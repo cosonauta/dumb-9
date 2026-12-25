@@ -145,7 +145,10 @@
     <div class="game-screen" x-data="match">
       <div id="tools">
         <strong class="logo">Dumb-9</strong>
-        <button id="skip" class="secondary" :hidden="!canSkip" @click="skipCard()" x-text="t('skipCard')"></button>
+        <button id="skip" class="secondary" :hidden="!canSkip" @click="skipCard()" :aria-label="t('skipCard')">
+          <span x-text="t('skipCard')"></span><span x-text="t('skipShort')"></span>
+        </button>
+        <button id="undo" class="secondary" :hidden="!canUndo" @click="undoTurn()" :title="t('undo')" :aria-label="t('undo')">↶</button>
         <select id="view" class="secondary" :aria-label="t('layout')" x-model="preferences.layout">
           <template x-for="key in ['auto','grid','rows','wheelLayout']">
             <option :value="key === 'wheelLayout' ? 'wheel' : key" x-text="t(key)"></option>
@@ -188,6 +191,7 @@
         </div>
         <div class="turn">
           <h1 x-text="heading"></h1>
+          <p x-show="activeRule"><strong x-text="activeRule"></strong></p>
           <p x-show="!item" x-text="hint"></p>
         </div>
         <template x-if="item">

@@ -40,6 +40,10 @@ the others. Mixing does not merge saved files.
    their remaining points to their total. Choose **Next round**. Everyone
    rejoins and the starting seat rotates one place clockwise.
 
+Use **Undo** to take back the last scored answer or pass, including the action
+that ended a round. This restores the previous turn and scores. You can't
+undo after skipping the card, starting the next round, or finishing the game.
+
 **Skip card** replaces the card and restarts the same round with the same
 starting player. Everyone rejoins. Scores from earlier rounds are safe, but
 all points from the skipped card are discarded, including points kept by passing.
