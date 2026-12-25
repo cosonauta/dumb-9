@@ -12,6 +12,23 @@ const scoreSymbols = {
 
 const cards = (db, ids, language) => db.cards(...ids).filter(q => q.metadata.language === language);
 
+// Older saves have no checkpoint. Ignore an inconsistent one without losing the match.
+function restoredCheckpoint({ checkpoint, game, lastAction }) {
+  if (!checkpoint || game.phase === 'finished') return null;
+  try {
+    const before = checkpoint.game;
+    const player = before.players[before.turn];
+    if (player.status !== 'active' || player.name !== lastAction.name || player.held !== lastAction.n) return null;
+    const previous = checkpoint.lastAction;
+    if (typeof previous !== 'string' && (typeof previous.name !== 'string' ||
+        (previous.index !== undefined && previous.index !== before.picks.at(-1)?.index))) return null;
+    const after = lastAction.index === undefined ? pass(before) : play(before, lastAction.index, lastAction.correct);
+    return JSON.stringify(after) === JSON.stringify(game) ? checkpoint : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function restore(db, snapshot, t) {
   const saved = db.restoreKeys(snapshot);
   const { catalogs, language } = saved;
@@ -29,6 +46,7 @@ export function match(db, t, session) {
   return {
     game: session.game, card: session.card, index: session.index ?? null,
     lastAction: session.lastAction ?? session.last ?? '',
+    checkpoint: restoredCheckpoint(session),
     describeValue, imageURL, scoreSymbols,
     answerMode: session.answerMode, truthRule: session.truthRule,
     focused: false,
@@ -59,6 +77,7 @@ export function match(db, t, session) {
       this.truthRule = this.preferences.truthRule;
       this.$root.querySelector('.tiles')?.scrollTo(0, 0);
       this.lastAction = '';
+      this.checkpoint = null;
       this.select(null);
       window.scrollTo(0, 0);
     },
@@ -86,6 +105,10 @@ export function match(db, t, session) {
       return ['truth', 'choice'].includes(this.type) ? this.answerMode : 'spoken';
     },
     get guessing() { return this.pending && this.mode === 'screen'; },
+    get activeRule() {
+      if (!this.playing || this.mode === 'spoken') return '';
+      return t(this.mode === 'true' ? 'activeTrue' : 'screen');
+    },
     get choices() { return this.type === 'truth' ? [true, false] : this.card.choices; },
     get hint() {
       if (!this.playing) return t(this.preferences.revealRemaining || this.game.picks.length ? 'review' : 'final');
@@ -138,13 +161,30 @@ export function match(db, t, session) {
     save() {
       this.store(this.finished ? null : {
         game: this.game, card: this.card, index: this.index, last: this.last, lastAction: this.lastAction,
+        checkpoint: this.checkpoint,
         language, answerMode: this.answerMode, truthRule: this.truthRule,
         catalogs, prefixes: db.prefixes(catalogs), remaining: deck.map(cardKey),
       });
     },
     score(i, correct) {
-      this.lastAction = { name: this.current.name, n: this.current.held, index: i, correct };
-      this.game = play(this.game, i, correct);
+      this.commitTurn(play(this.game, i, correct), { index: i, correct });
+    },
+    passTurn() {
+      this.commitTurn(pass(this.game));
+    },
+    commitTurn(game, answer) {
+      // Game transitions are immutable. Never retain the pending selection or older history.
+      this.checkpoint = game.phase === 'finished' ? null : { game: this.game, lastAction: this.lastAction };
+      this.lastAction = { name: this.current.name, n: this.current.held, ...answer };
+      this.game = game;
+      this.select(null);
+    },
+    get canUndo() { return !!this.checkpoint && !this.pending; },
+    undoTurn() {
+      if (!this.canUndo || !confirm(t('undoConfirm', { action: this.last }))) return;
+      this.game = this.checkpoint.game;
+      this.lastAction = this.checkpoint.lastAction;
+      this.checkpoint = null;
       this.select(null);
     },
     get canSkip() {
@@ -155,11 +195,6 @@ export function match(db, t, session) {
           !confirm(t('skipConfirm'))) return;
       this.game = skipCard(this.game);
       this.draw();
-    },
-    passTurn() {
-      this.lastAction = { name: this.current.name, n: this.current.held };
-      this.game = pass(this.game);
-      this.select(null);
     },
     advance() {
       this.game = nextRound(this.game);
