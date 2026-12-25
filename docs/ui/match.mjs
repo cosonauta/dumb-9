@@ -144,7 +144,9 @@ export function match(db, t, session) {
       this.index = index;
       this.finished = this.game.phase === 'finished';
       this.save();
-      if (this.item) this.$nextTick(() => this.showAnswer());
+      // Alpine mounts the dialog in a microtask. Waiting for $nextTick's timer
+      // can paint the board between closing an image preview and opening the answer.
+      if (this.item) queueMicrotask(() => this.showAnswer());
     },
     showAnswer() {
       const dialog = this.$root.querySelector('dialog');
