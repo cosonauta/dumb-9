@@ -1,5 +1,5 @@
 import { start } from '../game.mjs';
-import { catalogPicker } from './catalogs.mjs';
+import { catalogPicker, catalogTitle } from './catalogs.mjs';
 
 export function wizard(db, t) {
   return {
@@ -28,6 +28,7 @@ export function wizard(db, t) {
       if (this.mix.includes(id)) this.mix.splice(this.mix.indexOf(id), 1);
       else this.mix.push(id);
     },
+    get selectionTitle() { return this.mix.map(id => catalogTitle(db, id, this.questionLanguage)).join(', '); },
     get total() { return this.mix.reduce((sum, id) => sum + this.counts.get(id)[this.questionLanguage], 0); },
     get players() { return this.names.map((name, i) => name.trim() || t('player', { n: i + 1 })); },
     addPlayer() {
