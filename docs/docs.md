@@ -53,8 +53,8 @@ Open **Gameplay preferences** from the home screen or **Pause**. This browser
 remembers them across games. Changes to answer rules apply from the next card,
 even if you exit and resume. Layout and reveal changes apply immediately.
 
-- **Say it aloud** (default): give your answer before tapping and mark it manually.
-- **Choose on screen**: on choice and true/false cards, tap an option, then
+- **Out loud** (default): give your answer before tapping and mark it manually.
+- **On screen**: on choice and true/false cards, tap an option, then
   pick an answer to reveal and score it automatically. **Cancel** returns to
   the board without using a turn. Other cards still use spoken answers.
 - **Yes or no** (default): either answer can be correct on true/false cards.
