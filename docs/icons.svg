@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 24 24">
+    <path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/>
+  </symbol>
+  <symbol id="new" viewBox="0 0 24 24">
+    <path d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 24 24">
+    <path d="M12 4V20M4 12H20"/>
+  </symbol>
+  <symbol id="preferences" viewBox="0 0 24 24">
+    <path d="M2 7H5M11 7H22M2 17H13M19 17H22"/>
+    <circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>
+  </symbol>
+  <symbol id="catalogs" viewBox="0 0 24 24">
+    <path d="M2 7L12 2L22 7L12 12Z"/>
+    <path fill="none" d="M2 12L12 17L22 12M2 17L12 22L22 17"/>
+  </symbol>
+  <symbol id="help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path fill="none" d="M9 9C9 5 16 5 15 9Q15 11 12 12V13M12 17V17.1"/>
+  </symbol>
+  <symbol id="home" viewBox="0 0 24 24">
+    <path d="M2 11L12 2L22 11H20V21H14V14H10V21H4V11Z"/>
+  </symbol>
+  <symbol id="reset" viewBox="0 0 24 24">
+    <path d="M4 9A9 9 0 1 1 5 18M4 3V9H10"/>
+  </symbol>
+  <symbol id="die" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="4"/>
+    <path d="M8 8v.1M16 8v.1M12 12v.1M8 16v.1M16 16v.1"/>
+  </symbol>
+  <symbol id="skip" viewBox="0 0 24 24">
+    <path d="M4 4L15 12L4 20ZM20 4V20"/>
+  </symbol>
+  <symbol id="undo" viewBox="0 0 24 24">
+    <path d="M9 4L3 10L9 16M3 10H15A6 6 0 0 1 21 16V20"/>
+  </symbol>
+  <symbol id="expand" viewBox="0 0 24 24">
+    <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/>
+  </symbol>
+  <symbol id="shrink" viewBox="0 0 24 24">
+    <path d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/>
+  </symbol>
+  <symbol id="pause" viewBox="0 0 24 24">
+    <path stroke-width="4" d="M8 5V19M16 5V19"/>
+  </symbol>
+</svg>

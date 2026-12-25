@@ -140,6 +140,19 @@ Check long questions on both board layouts after changing fonts. Keep
 `--player-1` through `--player-4` distinct and use `--type-*` for question
 categories. Color answers come from the catalog, independent of the theme.
 
+Button symbols in `docs/icons.svg` inherit their stroke and fill from CSS.
+The home menu uses `--icon-stroke`, `--icon-primary`, `--icon-secondary`,
+`--icon-positive` and `--icon-neutral` for its stickers. For monochrome
+outlines that follow each button's text color, add this to `theme.css`:
+
+```css
+:root {
+  --icon-stroke: currentColor;
+  --icon-fill: none;
+  --icon-tilt: 0deg;
+}
+```
+
 ## Continuous integration
 
 GitHub Actions runs these checks on every push and pull request with Node.js 24:
