@@ -2,7 +2,7 @@
   [x-cloak] { display: none !important }
   .game-screen, .answer-inline[open], .guess .panel { display: contents }
   .ui-language { justify-self: center; display: flex; align-items: center; gap: 8px }
-  .ui-language select { width: auto; padding: 6px }
+  .ui-language select { width: auto; min-height: 44px; padding: 6px }
   /* Geometry, text fitting and responsive layouts. */
   * { box-sizing: border-box }
   body { margin: auto; width: min(94%, 1140px); padding-bottom: 3rem }
@@ -184,25 +184,33 @@
   /* Home and setup */
   #tools, .landing header, .wizard header, .playing header { display: none }
   .landing, .wizard, .playing { padding: 0 }
-  .landing main, .wizard main { min-height: 100dvh; grid-template-columns: 100%; padding: 0; gap: 24px }
-  .landing main { place-content: center; justify-items: center; padding: 24px 0 }
-  #landing { width: min(86vw, 360px); text-align: center; gap: clamp(12px, 2dvh, 18px) }
-  .menu { display: grid; gap: inherit; align-self: center }
-  .menu button { font-size: 1.25rem; padding: clamp(9px, 1.6dvh, 16px) }
+  .wizard main { min-height: 100dvh; grid-template-columns: 100%; padding: 0; gap: 24px }
+  /* Let the cap give up space to notices and optional menu actions first. */
+  .landing, .landing main, #landing { display: flex; flex-direction: column; min-height: 0 }
+  .landing { height: 100dvh }
+  .landing main { flex: auto; padding: clamp(12px, 2dvh, 24px) 0 }
+  #landing {
+    margin: auto; width: min(90vw, 360px); text-align: center; gap: clamp(12px, 2dvh, 18px);
+  }
+  .menu { display: grid; gap: inherit; flex: none }
+  .menu button { min-height: 44px; font-size: 1rem; padding: clamp(6px, 1.2dvh, 12px) }
+  .menu .row { align-items: stretch }
+  .menu .row button { flex: 1 }
+  .menu :is(#new, #resume) { font-size: clamp(1.05rem, 5vw, 1.25rem); padding: clamp(9px, 1.6dvh, 16px) }
   #install:not([hidden]) {
     display: flex; align-items: center; gap: 8px; justify-self: center;
-    font-size: .95rem; padding: 10px 17px; margin-top: 6px;
+    font-size: .95rem; padding: 8px 17px;
   }
-  .identity { display: grid; justify-items: center; gap: 10px }
+  .identity { display: contents }
   .identity p { font-size: clamp(1rem, 5vw, 1.3rem); line-height: 1.2 }
   #landing .logo { font-size: clamp(3rem, min(22vw, 12dvh), 6rem); margin: 0 }
-  .emblem { position: relative; width: min(94%, 38dvh, 320px); aspect-ratio: 320/260; display: grid; place-items: center }
-  .emblem svg:first-child { width: 72% }
-  .emblem svg:last-child { position: absolute; width: 100%; inset: 0 }
+  .emblem { position: relative; align-self: center; width: min(94%, 320px); height: 260px; min-height: 72px }
+  .emblem svg { position: absolute; inset: 0; margin: auto; width: 100%; height: 100% }
+  .emblem svg:first-child { width: 72%; height: 77% }
   @media (min-width: 900px) and (min-height: 480px) {
-    #landing { width: min(90vw, 900px); grid-template-columns: 1.35fr 1fr; column-gap: 9%; align-content: center }
-    .identity { align-self: center }
-    .emblem { order: -1 }
+    #landing { display: grid; width: min(90vw, 900px); grid-template-columns: 1.35fr 1fr; column-gap: 9%; align-items: center }
+    .identity { display: flex; flex-direction: column; align-items: center; gap: 10px }
+    .emblem { order: -1; height: min(40dvh, 260px) }
     #landing .logo { font-size: min(10vw, 7rem) }
   }
   .wizard main { grid-template-rows: auto 1fr auto }
