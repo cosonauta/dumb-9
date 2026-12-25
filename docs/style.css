@@ -91,6 +91,8 @@
   .player input:not([type=checkbox]) { border: none }
   .player:focus-within { outline: 2px solid var(--focus) }
   .player input:focus { outline: none }
+  .player button:disabled { opacity: .3; cursor: default; background: none }
+  .player button:focus-visible { outline-offset: -4px }
   .dot { border-radius: 50% }
   .p0 { background: var(--player-1) }
   .p1 { background: var(--player-2) }

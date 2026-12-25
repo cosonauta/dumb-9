@@ -19,7 +19,10 @@ Each round has ten answers. Keep playing to earn more points, or pass to bank th
 
 Choose a language and tap one or more catalogs to shuffle them together.
 Tap a catalog again to deselect it. Enter players or teams in clockwise order,
-youngest first, then choose 15 or 30 points and press **Start game**.
+starting with whoever should go first. You can reuse the previous group,
+reorder players, or choose a random starter without changing the clockwise
+order. Check the question language and catalog selection, choose 15 or 30
+points, then press **Start**.
 Every question in the mix has the same chance of coming up first.
 Each round shows the source catalog. Switching languages keeps compatible decks in your mix and drops
 the others. Mixing does not merge saved files.

@@ -112,15 +112,25 @@
           <h1 :lang="questionLanguage" x-text="selectionTitle"></h1>
           <div class="caption" x-text="languageName+' · '+t('questions',{n:total})"></div>
         </div>
-        <p x-text="t('orderHelp')"></p>
-        <template x-for="(player,i) in names">
-          <div class="player">
-            <span class="dot" :class="'p'+i"></span>
-            <input maxlength="28" x-model="names[i]" :placeholder="t('player',{n:i+1})" :aria-label="t('player',{n:i+1})">
-            <button x-show="names.length > 2" @click="names.splice(i,1)" :aria-label="t('removePlayer',{n:i+1})">×</button>
+        <div class="roster">
+          <p x-text="t('orderHelp')"></p>
+          <template x-for="(player,i) in names">
+            <div class="player">
+              <span class="dot" :class="'p'+i"></span>
+              <input maxlength="28" x-model="names[i]" :placeholder="t('player',{n:i+1})" :aria-label="t('player',{n:i+1})">
+              <button class="move-up" :disabled="i === 0" @click="movePlayer(i,-1)"
+                      :aria-label="playerAction('moveUp',i)" :title="playerAction('moveUp',i)">↑</button>
+              <button class="move-down" :disabled="i === names.length-1" @click="movePlayer(i,1)"
+                      :aria-label="playerAction('moveDown',i)" :title="playerAction('moveDown',i)">↓</button>
+              <button x-show="names.length > 2" @click="removePlayer(i)" :aria-label="playerAction('removePlayer',i)">×</button>
+            </div>
+          </template>
+          <div class="row" x-show="names.length < 4 || previousNames">
+            <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
+            <button x-show="previousNames" @click="reusePlayers()" x-text="t('reusePlayers')"></button>
           </div>
-        </template>
-        <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
+          <label class="row"><input type="checkbox" x-model="randomStarter"><span x-text="t('randomStarter')"></span></label>
+        </div>
         <div id="target" class="caption" x-text="t('target')"></div>
         <div class="row" role="group" aria-labelledby="target">
           <template x-for="n in [15,30]">
