@@ -46,12 +46,27 @@
         </div>
       </div>
       <div class="menu">
-        <button id="resume" class="primary" x-show="savedRound" @click="resume()" x-text="t('resumeRound',{n:savedRound})"></button>
-        <button id="new" :class="{primary: !savedRound}" @click="newGame()" x-text="t('new')"></button>
-        <button id="preferences" @click="$refs.preferences.showModal()" x-text="t('preferences')"></button>
+        <button id="resume" class="primary" x-show="savedRound" @click="resume()">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#play"/></svg>
+          <span x-text="t('resumeRound',{n:savedRound})"></span>
+        </button>
+        <button id="new" :class="{primary: !savedRound}" @click="newGame()">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#new"/></svg>
+          <span x-text="t('new')"></span>
+        </button>
+        <button id="preferences" @click="$refs.preferences.showModal()">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#preferences"/></svg>
+          <span x-text="t('preferences')"></span>
+        </button>
         <div class="row">
-          <button id="catalogs" @click="openLibrary()" x-text="t('catalogs')"></button>
-          <button id="instructions" @click="$refs.rules.showModal()" x-text="t('help')"></button>
+          <button id="catalogs" @click="openLibrary()">
+            <svg class="icon" aria-hidden="true"><use href="./icons.svg#catalogs"/></svg>
+            <span x-text="t('catalogs')"></span>
+          </button>
+          <button id="instructions" @click="$refs.rules.showModal()">
+            <svg class="icon" aria-hidden="true"><use href="./icons.svg#help"/></svg>
+            <span x-text="t('help')"></span>
+          </button>
         </div>
         <button id="install" hidden>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -128,10 +143,17 @@
             </div>
           </template>
           <div class="row" x-show="names.length < 4 || previousNames">
-            <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
+            <button class="secondary" x-show="names.length < 4" @click="addPlayer()">
+              <svg class="icon" aria-hidden="true"><use href="./icons.svg#plus"/></svg>
+              <span x-text="t('addPlayer')"></span>
+            </button>
             <button x-show="previousNames" @click="reusePlayers()" x-text="t('reusePlayers')"></button>
           </div>
-          <label class="row"><input type="checkbox" x-model="randomStarter"><span x-text="t('randomStarter')"></span></label>
+          <label class="row">
+            <input type="checkbox" x-model="randomStarter">
+            <svg class="icon" aria-hidden="true"><use href="./icons.svg#die"/></svg>
+            <span x-text="t('randomStarter')"></span>
+          </label>
         </div>
         <div id="target" class="caption" x-text="t('target')"></div>
         <div class="row" role="group" aria-labelledby="target">
@@ -150,8 +172,10 @@
             <small x-text="t('catalogCount',{n:mix.length})"></small>
           </b>
         </template>
-        <button class="primary" :disabled="step === 1 && !total" @click="step === 2 ? begin() : setup(step+1)"
-                x-text="t(steps[step+1] || 'start')+' →'"></button>
+        <button class="primary" :disabled="step === 1 && !total" @click="step === 2 ? begin() : setup(step+1)">
+          <svg class="icon" x-show="step === 2" aria-hidden="true"><use href="./icons.svg#play"/></svg>
+          <span x-text="step === 2 ? t('start') : t(steps[step+1])+' →'"></span>
+        </button>
       </footer>
     </main>
   </template>
@@ -161,17 +185,23 @@
       <div id="tools">
         <strong class="logo">Dumb-9</strong>
         <button id="skip" class="secondary" :hidden="!canSkip" @click="skipCard()" :aria-label="t('skipCard')">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#skip"/></svg>
           <span x-text="t('skipCard')"></span><span x-text="t('skipShort')"></span>
         </button>
-        <button id="undo" class="secondary" :hidden="!canUndo" @click="undoTurn()" :title="t('undo')" :aria-label="t('undo')">↶</button>
+        <button id="undo" class="secondary" :hidden="!canUndo" @click="undoTurn()" :title="t('undo')" :aria-label="t('undo')">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#undo"/></svg>
+        </button>
         <select id="view" class="secondary" :aria-label="t('layout')" x-model="preferences.layout">
           <template x-for="key in ['auto','grid','rows','wheelLayout']">
             <option :value="key === 'wheelLayout' ? 'wheel' : key" x-text="t(key)"></option>
           </template>
         </select>
-        <button id="fullscreen" class="secondary" @click="toggleFullscreen()" :title="fullLabel" :aria-label="fullLabel"
-                x-text="fullscreen || focusMode ? '↙' : '⛶'"></button>
-        <button id="pause" class="secondary" :title="t('pause')" :aria-label="t('pause')" @click="$refs.paused.showModal()">Ⅱ</button>
+        <button id="fullscreen" class="secondary" @click="toggleFullscreen()" :title="fullLabel" :aria-label="fullLabel">
+          <svg class="icon" aria-hidden="true"><use :href="fullscreen || focusMode ? './icons.svg#shrink' : './icons.svg#expand'"/></svg>
+        </button>
+        <button id="pause" class="secondary" :title="t('pause')" :aria-label="t('pause')" @click="$refs.paused.showModal()">
+          <svg class="icon" aria-hidden="true"><use href="./icons.svg#pause"/></svg>
+        </button>
       </div>
     <main>
       <div class="board" x-effect="board($el)"></div>
@@ -453,12 +483,30 @@
   <dialog id="paused" x-ref="paused" aria-labelledby="paused-title">
     <h2 id="paused-title" tabindex="-1" autofocus x-text="t('paused')"></h2>
     <form method="dialog" class="panel">
-      <button class="primary" x-text="t('resume')"></button>
-      <button type="button" @click="$refs.preferences.showModal()" x-text="t('preferences')"></button>
-      <button type="button" id="rules-link" @click="$refs.rules.showModal()" x-text="t('help')"></button>
-      <button type="button" id="restart" @click="newGame()" x-text="t('new')"></button>
-      <button type="button" id="exit" @click="go('landing')" x-text="t('exit')"></button>
-      <button type="button" id="reset" x-show="!finished" @click="reset()" x-text="t('reset')"></button>
+      <button class="primary">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#play"/></svg>
+        <span x-text="t('resume')"></span>
+      </button>
+      <button type="button" @click="$refs.preferences.showModal()">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#preferences"/></svg>
+        <span x-text="t('preferences')"></span>
+      </button>
+      <button type="button" id="rules-link" @click="$refs.rules.showModal()">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#help"/></svg>
+        <span x-text="t('help')"></span>
+      </button>
+      <button type="button" id="restart" @click="newGame()">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#plus"/></svg>
+        <span x-text="t('new')"></span>
+      </button>
+      <button type="button" id="exit" @click="go('landing')">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#home"/></svg>
+        <span x-text="t('exit')"></span>
+      </button>
+      <button type="button" id="reset" x-show="!finished" @click="reset()">
+        <svg class="icon" aria-hidden="true"><use href="./icons.svg#reset"/></svg>
+        <span x-text="t('reset')"></span>
+      </button>
     </form>
   </dialog>
   <dialog id="rules" x-ref="rules">

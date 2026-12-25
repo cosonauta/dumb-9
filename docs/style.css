@@ -48,6 +48,12 @@
     --player-2: var(--accent);
     --player-3: #13a178;
     --player-4: #bd68ce;
+    --icon-stroke: var(--text);
+    --icon-primary: var(--background);
+    --icon-secondary: var(--player-1);
+    --icon-positive: var(--yes);
+    --icon-neutral: var(--secondary);
+    --icon-tilt: -7deg;
     --type-truth: #8c4c28;
     --type-number: #e4b016;
     --type-order: #248451;
@@ -66,6 +72,19 @@
   :where(button, select, summary) { cursor: pointer }
   :where(button) { font-weight: 700; background: none; border: 0; border-radius: var(--radius) }
   :where(button:hover) { background: var(--hover) }
+  .icon {
+    fill: none; stroke: currentColor; stroke-width: 2.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .primary .icon { fill: currentColor }
+  .menu .icon {
+    stroke: var(--icon-stroke); stroke-width: 2.2;
+    fill: var(--icon-fill, var(--sticker, var(--icon-primary)));
+    transform: rotate(var(--icon-tilt));
+  }
+  #preferences .icon { --sticker: var(--icon-positive); transform: none }
+  #catalogs .icon { --sticker: var(--icon-secondary) }
+  #resume .icon { --sticker: var(--icon-neutral) }
   :where(a) { color: var(--link) }
   :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
   header { border-bottom: 1px solid var(--line) }
