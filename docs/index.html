@@ -49,6 +49,7 @@
         <button id="resume" class="primary" x-show="savedRound" @click="resume()" x-text="t('resumeRound',{n:savedRound})"></button>
         <button id="new" :class="{primary: !savedRound}" @click="newGame()" x-text="t('new')"></button>
         <button id="catalogs" @click="openLibrary()" x-text="t('catalogs')"></button>
+        <button id="preferences" @click="$refs.preferences.showModal()" x-text="t('preferences')"></button>
         <button id="instructions" @click="$refs.rules.showModal()" x-text="t('help')"></button>
         <button id="install" hidden>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -107,7 +108,7 @@
         </div>
       </section>
       <section class="panel" x-show="step === 2">
-        <h1 x-text="t('who')"></h1>
+        <h1 x-text="t('gameSetup')"></h1>
         <p x-text="t('orderHelp')"></p>
         <template x-for="(player,i) in names">
           <div class="player">
@@ -117,9 +118,6 @@
           </div>
         </template>
         <button class="secondary" x-show="names.length < 4" @click="addPlayer()" x-text="t('addPlayer')"></button>
-      </section>
-      <section class="panel" x-show="step === 3">
-        <h1 x-text="t('gameOptions')"></h1>
         <div class="caption" x-text="t('target')"></div>
         <div class="row">
           <template x-for="n in [15,30]">
@@ -128,37 +126,6 @@
             </button>
           </template>
         </div>
-        <fieldset class="radio-group">
-          <legend class="caption" x-text="t('answerMode')"></legend>
-          <div class="row">
-            <label><input type="radio" name="answerMode" value="spoken" x-model="answerMode"><span x-text="t('spoken')"></span></label>
-            <label><input type="radio" name="answerMode" value="screen" x-model="answerMode"><span x-text="t('screen')"></span></label>
-          </div>
-        </fieldset>
-        <p class="option-note" x-text="t('answerHelp')"></p>
-        <fieldset class="radio-group">
-          <legend class="caption" x-text="t('truthRule')"></legend>
-          <div class="row">
-            <label><input type="radio" name="truthRule" value="both" x-model="truthRule"><span x-text="t('both')"></span></label>
-            <label><input type="radio" name="truthRule" value="true" x-model="truthRule"><span x-text="t('true')"></span></label>
-          </div>
-        </fieldset>
-        <p class="option-note" x-text="t('truthHelp')"></p>
-        <label class="reveal-setting">
-          <span x-text="t('revealSetting')"></span>
-          <input type="checkbox" role="switch" x-model="revealRemaining">
-        </label>
-      </section>
-      <section class="panel" x-show="step === 4">
-        <h1 x-text="t('gameSummary')"></h1>
-        <template x-for="([label,value],i) in summary">
-          <div class="row">
-            <div class="summary-item">
-              <div class="caption" x-text="label"></div><b x-text="value"></b>
-            </div>
-            <button class="link" :aria-label="t('editName',{name:label})" @click="setup(i)" x-text="t('edit')"></button>
-          </div>
-        </template>
       </section>
       <footer>
         <button class="secondary" @click="step ? setup(step-1) : go('landing')" x-text="step ? '← '+t('back') : t('cancel')"></button>
@@ -168,7 +135,7 @@
             <small x-text="t('catalogCount',{n:mix.length})"></small>
           </b>
         </template>
-        <button class="primary" :disabled="step === 1 && !total" @click="step === 4 ? begin() : setup(step+1)"
+        <button class="primary" :disabled="step === 1 && !total" @click="step === 2 ? begin() : setup(step+1)"
                 x-text="t(steps[step+1] || 'start')+' →'"></button>
       </footer>
     </main>
@@ -179,7 +146,7 @@
       <div id="tools">
         <strong class="logo">Dumb-9</strong>
         <button id="skip" class="secondary" :hidden="!canSkip" @click="skipCard()" x-text="t('skipCard')"></button>
-        <select id="view" class="secondary" :aria-label="t('layout')" x-model="layout">
+        <select id="view" class="secondary" :aria-label="t('layout')" x-model="preferences.layout">
           <template x-for="key in ['auto','grid','rows','wheelLayout']">
             <option :value="key === 'wheelLayout' ? 'wheel' : key" x-text="t(key)"></option>
           </template>
@@ -191,7 +158,7 @@
     <main>
       <div class="board" x-effect="board($el)"></div>
       <section class="panel match" aria-live="polite">
-        <div class="caption" x-show="layout === 'wheel'">
+          <div class="caption" x-show="preferences.layout === 'wheel'">
           <b x-text="caption"></b><span x-text="left"></span>
         </div>
         <details class="score-key" x-show="playing">
@@ -426,10 +393,44 @@
     <p x-text="t('installHelp')"></p>
     <p id="offline-status" role="status" x-text="t(offline.status)"></p>
   </dialog>
+  <dialog id="gameplay" x-ref="preferences" aria-labelledby="preferences-title">
+    <form method="dialog" class="panel">
+      <h2 id="preferences-title" tabindex="-1" autofocus x-text="t('preferences')"></h2>
+      <small x-text="t('preferencesHelp')"></small>
+      <fieldset class="radio-group">
+        <legend class="caption" x-text="t('answerMode')"></legend>
+        <div class="row">
+          <label><input type="radio" name="answerMode" value="spoken" x-model="preferences.answerMode"><span x-text="t('spoken')"></span></label>
+          <label><input type="radio" name="answerMode" value="screen" x-model="preferences.answerMode"><span x-text="t('screen')"></span></label>
+        </div>
+      </fieldset>
+      <small class="option-note" x-text="t('answerHelp')"></small>
+      <fieldset class="radio-group">
+        <legend class="caption" x-text="t('truthRule')"></legend>
+        <div class="row">
+          <label><input type="radio" name="truthRule" value="both" x-model="preferences.truthRule"><span x-text="t('both')"></span></label>
+          <label><input type="radio" name="truthRule" value="true" x-model="preferences.truthRule"><span x-text="t('true')"></span></label>
+        </div>
+      </fieldset>
+      <small class="option-note" x-text="t('truthHelp')"></small>
+      <label class="reveal-setting">
+        <span x-text="t('revealSetting')"></span>
+        <input type="checkbox" role="switch" x-model="preferences.revealRemaining">
+      </label>
+      <label class="caption" for="preferred-layout" x-text="t('layout')"></label>
+      <select id="preferred-layout" x-model="preferences.layout">
+        <template x-for="key in ['auto','grid','rows','wheelLayout']">
+          <option :value="key === 'wheelLayout' ? 'wheel' : key" x-text="t(key)"></option>
+        </template>
+      </select>
+      <button class="primary" x-text="t('close')"></button>
+    </form>
+  </dialog>
   <dialog id="paused" x-ref="paused" aria-labelledby="paused-title">
     <h2 id="paused-title" tabindex="-1" autofocus x-text="t('paused')"></h2>
     <form method="dialog" class="panel">
       <button class="primary" x-text="t('resume')"></button>
+      <button type="button" @click="$refs.preferences.showModal()" x-text="t('preferences')"></button>
       <button type="button" id="rules-link" @click="$refs.rules.showModal()" x-text="t('help')"></button>
       <button type="button" id="restart" @click="newGame()" x-text="t('new')"></button>
       <button type="button" id="exit" @click="go('landing')" x-text="t('exit')"></button>

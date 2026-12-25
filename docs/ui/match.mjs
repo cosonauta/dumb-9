@@ -23,17 +23,19 @@ export async function restore(db, snapshot, t) {
 }
 
 export function match(db, t, session) {
-  const { catalogs, language, answerMode, truthRule, revealRemaining = false } = session;
+  const { catalogs, language } = session;
   let deck = session.deck ?? [];
   const describeValue = value => describe(value, language);
   return {
     game: session.game, card: session.card, index: session.index ?? null,
     lastAction: session.lastAction ?? session.last ?? '',
     describeValue, imageURL, scoreSymbols,
-    layout: session.layout ?? (session.listMode === false ? 'wheel' : 'auto'),
+    answerMode: session.answerMode, truthRule: session.truthRule,
     focused: false,
     init() {
-      this.$watch('layout', () => this.save());
+      this.$watch('preferences.revealRemaining', () => {
+        if (!this.playing && this.item) this.select(this.index);
+      });
       if (this.card) this.select(this.index);
       else this.draw();
     },
@@ -52,6 +54,9 @@ export function match(db, t, session) {
         }
       }
       this.card = deck.pop();
+      // Keep scoring consistent for the entire card, including a resumed turn.
+      this.answerMode = this.preferences.answerMode;
+      this.truthRule = this.preferences.truthRule;
       this.$root.querySelector('.tiles')?.scrollTo(0, 0);
       this.lastAction = '';
       this.select(null);
@@ -77,13 +82,13 @@ export function match(db, t, session) {
     get pending() { return this.playing && !!this.item && !this.game.picks.some(p => p.index === this.index); },
     get type() { return this.card.metadata.type; },
     get mode() {
-      if (this.type === 'truth' && truthRule === 'true') return 'true';
-      return ['truth', 'choice'].includes(this.type) ? answerMode : 'spoken';
+      if (this.type === 'truth' && this.truthRule === 'true') return 'true';
+      return ['truth', 'choice'].includes(this.type) ? this.answerMode : 'spoken';
     },
     get guessing() { return this.pending && this.mode === 'screen'; },
     get choices() { return this.type === 'truth' ? [true, false] : this.card.choices; },
     get hint() {
-      if (!this.playing) return t(revealRemaining || this.game.picks.length ? 'review' : 'final');
+      if (!this.playing) return t(this.preferences.revealRemaining || this.game.picks.length ? 'review' : 'final');
       if (this.card.metadata.questionType === 'image') return t('photoHint');
       if (this.mode === 'true') return t('hintTrue');
       if (this.mode === 'screen') return t('hintScreen');
@@ -103,13 +108,13 @@ export function match(db, t, session) {
     },
     board(node) {
       renderBoard(node, this.card, {
-        layout: this.layout, game: this.game, pending: this.pending ? this.index : null, mode: this.mode,
-        revealRemaining, caption: this.caption, left: this.left, t,
+        layout: this.preferences.layout, game: this.game, pending: this.pending ? this.index : null, mode: this.mode,
+        revealRemaining: this.preferences.revealRemaining, caption: this.caption, left: this.left, t,
         choose: (i, immediate) => immediate ? this.score(i, this.card.items[i].answer) : this.select(i),
       });
     },
     select(index) {
-      if (!this.playing && !revealRemaining && !this.game.picks.some(p => p.index === index)) index = null;
+      if (!this.playing && !this.preferences.revealRemaining && !this.game.picks.some(p => p.index === index)) index = null;
       const { questionType, answerType } = this.card.metadata;
       this.focused = index !== null && (matchMedia('(max-width: 800px)').matches ||
         questionType === 'image' || answerType === 'image');
@@ -133,8 +138,8 @@ export function match(db, t, session) {
     save() {
       this.store(this.finished ? null : {
         game: this.game, card: this.card, index: this.index, last: this.last, lastAction: this.lastAction,
-        language, answerMode, truthRule, revealRemaining,
-        layout: this.layout, catalogs, prefixes: db.prefixes(catalogs), remaining: deck.map(cardKey),
+        language, answerMode: this.answerMode, truthRule: this.truthRule,
+        catalogs, prefixes: db.prefixes(catalogs), remaining: deck.map(cardKey),
       });
     },
     score(i, correct) {

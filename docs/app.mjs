@@ -10,6 +10,7 @@ import { languages, preferred } from './ui/catalogs.mjs';
 
 const db = new Library();
 const saveKey = 'dumb-9.game.v1';
+const preferencesKey = 'dumb-9.preferences.v1';
 const locale = Alpine.reactive(createI18n());
 const t = (key, params) => locale.t(key, params);
 const offline = Alpine.reactive({ status: 'downloading', steps: 'desktopInstall' });
@@ -34,6 +35,22 @@ try {
   notice = t('readFailed');
 }
 
+// Seed device preferences from games saved before preferences were separate.
+let previous;
+try {
+  previous = JSON.parse(localStorage.getItem(preferencesKey));
+} catch {
+  notice = t('readFailed');
+}
+const settings = previous ?? saved ?? {};
+const preferences = {
+  answerMode: settings.answerMode === 'screen' ? 'screen' : 'spoken',
+  truthRule: settings.truthRule === 'true' ? 'true' : 'both',
+  revealRemaining: settings.revealRemaining === true,
+  layout: ['auto', 'grid', 'rows', 'wheel'].includes(settings.layout)
+    ? settings.layout : settings.listMode === false ? 'wheel' : 'auto',
+};
+
 // Keep the database, deck and saved snapshots outside Alpine's reactive proxies.
 let session;
 Alpine.store('locale', locale);
@@ -42,10 +59,19 @@ Alpine.data('library', () => library(db, t));
 Alpine.data('repositories', () => repositories(db, t));
 Alpine.data('match', () => match(db, t, session));
 Alpine.data('app', () => ({
-  t, storageFailed, notice, busy: false, page: 'landing', focusMode: false, fullscreen: false,
+  t, preferences, storageFailed, notice, busy: false, page: 'landing', focusMode: false, fullscreen: false,
   savedRound: saved?.game.round, listMode: matchMedia('(max-width: 800px)').matches,
   questionLanguage: '', initialCatalog: '', finished: false, sharing: false, offline,
   async init() {
+    const persist = () => {
+      try {
+        localStorage.setItem(preferencesKey, JSON.stringify(this.preferences));
+      } catch {
+        this.notice = t('preferencesFailed');
+      }
+    };
+    if (!previous && saved) persist();
+    this.$watch('preferences', persist);
     const url = new URL(location.href);
     const shared = url.searchParams.getAll('catalog');
     if (!shared.length) return;

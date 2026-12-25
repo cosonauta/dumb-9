@@ -6,7 +6,7 @@
 
 ## Quick start
 
-Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Players → Options → Summary → Start game**.
+Play on one shared screen with 2–4 people or teams. Choose **New game**, confirm your question language, then choose **Catalogs → Generic → Game setup → Start game**.
 The first card is random. For example, on the mammals card, say whether
 an animal is a mammal, then tap its cap. “Yes” for Dolphin and
 “No” for Penguin both earn a point. Choose **Correct** if your guess matched
@@ -18,9 +18,8 @@ player after each pick. Tap a used clue to check it again.
 Each round has ten answers. Keep playing to earn more points, or pass to bank them.
 
 Choose a language and tap one or more catalogs to shuffle them together.
-Remove any selection with **×**. Enter players or teams in clockwise order,
-youngest first, then choose your game options. Review the summary and use
-**Edit** to make changes before pressing **Start game**. New games start with fresh settings.
+Tap a catalog again to deselect it. Enter players or teams in clockwise order,
+youngest first, then choose 15 or 30 points and press **Start game**.
 Every question in the mix has the same chance of coming up first.
 Each round shows the source catalog. Switching languages keeps compatible decks in your mix and drops
 the others. Mixing does not merge saved files.
@@ -45,7 +44,11 @@ the others. Mixing does not merge saved files.
 starting player. Everyone rejoins. Scores from earlier rounds are safe, but
 all points from the skipped card are discarded, including points kept by passing.
 
-### Game options
+### Gameplay preferences
+
+Open **Gameplay preferences** from the home screen or **Pause**. This browser
+remembers them across games. Changes to answer rules apply from the next card,
+even if you exit and resume. Layout and reveal changes apply immediately.
 
 - **Say it aloud** (default): give your answer before tapping and mark it manually.
 - **Choose on screen**: on choice and true/false cards, tap an option, then
@@ -57,10 +60,10 @@ all points from the skipped card are discarded, including points kept by passing
 - **Reveal remaining answers** (off by default): show all ten answers when
   the round ends. Otherwise, only answers played during the round can be reviewed.
 
-New games start in **Auto**. The board uses a two-column grid and switches
+In **Auto** (the default), the board uses a two-column grid and switches
 to a scrolling list on screens up to 800 pixels wide if a clue needs more
 than three lines. Choose **Grid**, **List**, or **Wheel** above the board
-to keep that layout across rounds. The other controls pause the game or
+to save that layout for this and future games. The other controls pause the game or
 enter **Full screen**. On phones, scores and turn actions sit below the
 clues; on wider screens they sit alongside them.
 
